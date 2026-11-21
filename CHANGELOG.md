@@ -1,8 +1,13 @@
 # Changelog
 
+## 0.8.7
+
+- The Basket station button is back in the top right corner of the game's basket screen.
+- Made for Survival Log 1.1.21671.
+
 ## 0.8.6
 
-- Fixed: the Basket station button on the game's basket screen covered your money in the top right corner. It now sits next to the basket's name.
+- The Basket station button on the game's basket screen moved next to the basket's name.
 - On a smaller screen the station now shrinks to fit, as the game's screens do, so item names in the list no longer disappear. This needs Exiled's Toolkit 0.32.0.
 - Made for Survival Log 1.1.21671.
 

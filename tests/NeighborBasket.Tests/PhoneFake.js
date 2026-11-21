@@ -420,21 +420,6 @@ function openBasket() {
   return frame;
 }
 
-// The basket's panel as the game draws it, down to the header with the basket's name; the header is returned.
-function drawBasketPanel(frame) {
-  var doc = frame.contentDocument;
-  var panel = doc.getElementById('app').appendChild(doc.createElement('div'));
-  var slot = panel.appendChild(doc.createElement('div'));
-  var header = slot.appendChild(doc.createElement('div'));
-
-  panel.className = 'bag-panel is-storage is-basket-panel';
-  slot.className = 'header-slot';
-  header.className = 'header';
-  header.appendChild(doc.createElement('div')).className = 'panel-title';
-
-  return header;
-}
-
 // The player clicks the station's Game screen button.
 function goToGameScreen(frame) {
   var station = stationIn(frame);
