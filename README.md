@@ -53,7 +53,7 @@ The buttons, their tooltips and the messages follow the game's language, English
 
 ## Requirements
 
-- Survival Log 1.1.20719. Built for this version. A game update can break it until the mod is updated.
+- Survival Log 1.1.21671. Built for this version. A game update can break it until the mod is updated.
 - The [BepInEx Pack for Survival Log](https://www.nexusmods.com/survivallog/mods/12), the BepInEx 6 (IL2CPP) build for the game.
 - [Exiled's Toolkit](https://github.com/AnExiledDev/SurvivalLog-ExiledToolkit) 0.19.0 or newer. Neighbor Basket does not load without it. It shows Neighbor Basket's messages as pop-ups, puts the Neighbor app in the phone's dock with the game's apps, and applies settings you change on the Mod Manager's Mods screen without a restart. Its UI size setting also sizes the basket station. Neighbor Basket's own `UiScale` under Interface sets a size for this mod alone. At 0, the default, it follows the Toolkit's.
 - Optional: [Stacking](https://github.com/AnExiledDev/SurvivalLog-Stacking). With it, clicking a stack in the station puts one in instead of the whole stack, and Fill takes only the part of a stack it needs.

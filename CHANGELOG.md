@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.8
+
+- Fixed: after you loaded another save, Take could send an item to a box in that save instead of to your bag.
+- Warnings now show again after you load a save.
+- Made for Survival Log 1.1.21671.
+
 ## 0.8.7
 
 - The Basket station button is back in the top right corner of the game's basket screen.

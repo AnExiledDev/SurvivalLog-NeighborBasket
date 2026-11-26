@@ -20,7 +20,7 @@ namespace NeighborBasket;
 public sealed class Plugin : BasePlugin
 {
     private const string Guid = "com.dev.survivallog.neighborbasket";
-    private const string Version = "0.8.7";
+    private const string Version = "0.8.8";
 
     /// <summary>Exiled's Toolkit: its shared helpers, toasts, live settings and UI size all come from it.</summary>
     private const string ToolkitGuid = "com.dev.survivallog.exiledtoolkit";
@@ -106,7 +106,10 @@ public sealed class Plugin : BasePlugin
             }
         });
 
-        MonologueHook.Apply(new PatchKit(new Harmony(Guid), log.Write));
+        var hooks = new PatchKit(new Harmony(Guid), log.Write);
+
+        MonologueHook.Apply(hooks);
+        StartHook.Apply(hooks);
         LiveSettings.Watch(() =>
         {
             session.ShowFill = fillButton.Value;

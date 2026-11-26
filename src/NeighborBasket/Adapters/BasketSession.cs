@@ -62,6 +62,7 @@ internal sealed class BasketSession
     // Where each stack the station put in the basket came from, by item id and by item kind, so Take puts it back there.
     private readonly Dictionary<long, long> _originById = new();
     private readonly Dictionary<int, long> _originByConfig = new();
+    private int _seenStarts;
 
     private sealed record PendingFill(long BasketId, FillResult Plan, List<long> Placed, Dictionary<int, string> Names, bool IsChinese, float Deadline);
 
@@ -162,6 +163,8 @@ internal sealed class BasketSession
             ShowStation(isFresh, isChinese);
         }
 
+        if (StartHook.Count != _seenStarts) ForgetLastRun();
+
         if (now >= _nextWarningCheckAt)
         {
             _nextWarningCheckAt = now + WarningCheckSeconds;
@@ -174,6 +177,18 @@ internal sealed class BasketSession
             PollBasket();
             PollGifts();
         }
+    }
+
+    /// <summary>
+    /// A new start of play can be another save, where the containers items came from have other ids and the warnings
+    /// have not been shown yet.
+    /// </summary>
+    private void ForgetLastRun()
+    {
+        _seenStarts = StartHook.Count;
+        _originById.Clear();
+        _originByConfig.Clear();
+        _shownWarnings.Clear();
     }
 
     /// <summary>
