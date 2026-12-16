@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.9
+
+- Made for Survival Log 1.2.24311.
+- Since Survival Log 1.2 the neighbor counts many items for less. The station now counts them the same way, so its progress and Fill match hers again.
+
 ## 0.8.8
 
 - Fixed: after you loaded another save, Take could send an item to a box in that save instead of to your bag.

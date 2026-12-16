@@ -15,7 +15,7 @@ public sealed record BasketWish(bool IsActive, bool IsPending, bool IsAway, bool
 
 /// <summary>
 /// One stack the player owns at home or in the bag. Value is what the whole stack counts for when she scores the
-/// basket (trade value times uses times count, fuel already scaled); Weight is the whole stack's weight in the game's
+/// basket (give value times uses times count, fuel already scaled); Weight is the whole stack's weight in the game's
 /// units; Width and Height are the cells it takes in a bag.
 /// </summary>
 public sealed record Candidate(long ItemId, long OwnerId, int ConfigId, int Category, int Value, int Count, bool IsForbidden, int Weight, int Width, int Height)
@@ -27,7 +27,7 @@ public sealed record Candidate(long ItemId, long OwnerId, int ConfigId, int Cate
 
     /// <summary>
     /// Part of this stack: its value and weight scaled to the units taken. The game values a stack as count times
-    /// trade value times uses, so a part is worth its share; rounding can move it by one.
+    /// give value times uses, so a part is worth its share; rounding can move it by one.
     /// </summary>
     public Candidate Part(int units) =>
         units >= Count ? this : this with { Count = units, Value = (int)Math.Round(Value * (double)units / Count), Weight = (int)Math.Ceiling(Weight * (double)units / Count) };

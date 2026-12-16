@@ -582,7 +582,8 @@ internal sealed class BasketGame
 
     /// <summary>
     /// The station row for a stack: the one made before when nothing about the stack changed, otherwise a new one. Its
-    /// value is what the game counts when she scores the basket: count times trade value times the uses it still has,
+    /// value is what the game counts when she scores the basket: count times the give value (trade value times the sell
+    /// rate, ItemSellRate.GiveUnitValue) times the uses it still has,
     /// with fuel scaled the way the neighbor rule scales it. Its weight is the game's (ItemManager.GetItemActualWeight
     /// is this same rule on the item's row).
     /// </summary>
@@ -603,7 +604,7 @@ internal sealed class BasketGame
 
         if (row != null)
         {
-            var raw = stamp.Count * row.TradeValue * ItemValueDisplayHelper.GetEffectiveTradeUses(new ItemData(stamp.Pointer), row);
+            var raw = stamp.Count * GameCore.HotUpdate.StrangerTrade.ItemSellRate.GiveUnitValue(row) * ItemValueDisplayHelper.GetEffectiveTradeUses(new ItemData(stamp.Pointer), row);
 
             value = NeighborRules.ApplyFuelValueScale(category, (int)Math.Round(raw));
 
