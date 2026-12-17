@@ -9,6 +9,7 @@ public class GoalFillTests
     private const int Tools = 4;
     private const int Cloth = 6;
     private const int Medicine = 9;
+    private const int Letters = 18;
     private const int Food = FillPlan.FoodCategory;
 
     private static BasketWish Wish(params int[] categories) => new(true, false, false, false, categories, null);
@@ -245,5 +246,17 @@ public class GoalFillTests
         Assert.Equal(FillStop.Capped, shift.Stop);
         Assert.Empty(whole.Missing);
         Assert.Equal(FillStop.Capped, whole.Stop);
+    }
+
+    // Once the wished piles run out Fill tops up with anything else, but never the admission letter: giving it back
+    // is the player's call.
+    [Fact]
+    public void Fill_never_tops_up_with_the_admission_letter()
+    {
+        var letter = Stack(FillPlan.AdmissionLetter, Letters, 6, 1, width: 2, height: 2);
+        var result = Goal(Wish(Tools), new[] { Stack(1, Tools, 50, 5), letter, Stack(2, Medicine, 30, 3) });
+
+        Assert.DoesNotContain(result.Picks, pick => pick.Item.ConfigId == FillPlan.AdmissionLetter);
+        Assert.Contains(result.Picks, pick => pick.Item.ItemId == 2);
     }
 }

@@ -20,8 +20,11 @@ public sealed record BasketWish(bool IsActive, bool IsPending, bool IsAway, bool
 /// </summary>
 public sealed record Candidate(long ItemId, long OwnerId, int ConfigId, int Category, int Value, int Count, bool IsForbidden, int Weight, int Width, int Height)
 {
-    /// <summary>Forbidden items are refused by the basket, and items with no trade value score nothing, so neither is offered.</summary>
-    public bool IsUsable => !IsForbidden && Value > 0 && Count > 0 && Width > 0 && Height > 0;
+    /// <summary>
+    /// Forbidden items are refused by the basket, and items with no trade value score nothing, so neither is offered.
+    /// Nor is the admission letter: the player chooses when to give it back.
+    /// </summary>
+    public bool IsUsable => !IsForbidden && ConfigId != FillPlan.AdmissionLetter && Value > 0 && Count > 0 && Width > 0 && Height > 0;
 
     public int Area => Width * Height;
 
@@ -85,6 +88,12 @@ public sealed record FillResult(IReadOnlyList<Pick> Picks, IReadOnlyList<int> Mi
 public static class FillPlan
 {
     public const int FoodCategory = 1;
+
+    /// <summary>
+    /// The neighbor's university admission letter (Neighbor_LetterReturnItem). Giving it back in the basket raises her
+    /// affinity once and she texts her thanks, so Fill never takes it; the player can still put it in by hand.
+    /// </summary>
+    public const int AdmissionLetter = 41004;
 
     /// <summary>The search stops after this many steps and keeps the best plan found; a 5 x 3 basket rarely needs a tenth of it.</summary>
     public const int SearchBudget = 400_000;

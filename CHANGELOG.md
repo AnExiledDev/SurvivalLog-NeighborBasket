@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.10
+
+- Made for Survival Log 1.2.24330.
+- Fill no longer puts in the University Acceptance Letter. Since Survival Log 1.2, giving it back to her raises her affinity once and she texts you to say thanks, so you choose when it goes.
+
 ## 0.8.9
 
 - Made for Survival Log 1.2.24311.

@@ -8,7 +8,7 @@ Keeping a neighbour alive means opening the basket, reading her wishes, then dig
 
 - **Basket station**: opens with the basket. On the left are every storage at home and your bag, with a search box and a She wants / Everything switch, and the kinds she wants are marked. In the middle are the basket's grid, her wishes (ticked once they're in), the weight left and the progress a send would give. On the right are her condition and how many hours until it drops, her trouble and its deadline, the send streak, progress and affinity, and the satiety she needs while she struggles. Close deadlines show in orange or red.
 - **Click to move**: click a stack to put one in the basket, Shift-click for the whole stack. Click a stack in the basket to put it back where it came from.
-- **Fill button**: puts in enough from your home storage for 80 progress by default (`FillGoal`), the amount that lifts her condition two steps. It puts in one of each kind she wants first for its bonus, then more of what you have most of, and stops once it has enough. With Stacking it can take part of a stack, so your piles aren't emptied. Shift-click packs the basket as full as it goes for the most progress. What Fill would put in shows faintly in the free cells. Your bag is never touched.
+- **Fill button**: puts in enough from your home storage for 80 progress by default (`FillGoal`), the amount that lifts her condition two steps. It puts in one of each kind she wants first for its bonus, then more of what you have most of, and stops once it has enough. With Stacking it can take part of a stack, so your piles aren't emptied. Shift-click packs the basket as full as it goes for the most progress. What Fill would put in shows faintly in the free cells. Your bag is never touched, and Fill never puts in the University Acceptance Letter, so you choose when to give it back to her.
 - **Progress per item**: every stack shows the progress one more of it adds, and its tooltip also shows what the whole stack adds. Every item in a stack adds the same. The list puts the stacks that add the most at the top, and holds still while you click.
 - **A cap per item**: by default Fill takes at most 30% of any one item you have at home (`FillShare`), so your last few seeds of a kind stay home. While she is dying the cap doesn't apply to food.
 - **Only what fits**: Fill skips items the basket won't take, and never goes past the basket's cells or its weight limit.
@@ -53,7 +53,7 @@ The buttons, their tooltips and the messages follow the game's language, English
 
 ## Requirements
 
-- Survival Log 1.2.24311. Built for this version. A game update can break it until the mod is updated.
+- Survival Log 1.2.24330. Built for this version. A game update can break it until the mod is updated.
 - The [BepInEx Pack for Survival Log](https://www.nexusmods.com/survivallog/mods/12), the BepInEx 6 (IL2CPP) build for the game.
 - [Exiled's Toolkit](https://github.com/AnExiledDev/SurvivalLog-ExiledToolkit) 0.19.0 or newer. Neighbor Basket does not load without it. It shows Neighbor Basket's messages as pop-ups, puts the Neighbor app in the phone's dock with the game's apps, and applies settings you change on the Mod Manager's Mods screen without a restart. Its UI size setting also sizes the basket station. Neighbor Basket's own `UiScale` under Interface sets a size for this mod alone. At 0, the default, it follows the Toolkit's.
 - Optional: [Stacking](https://github.com/AnExiledDev/SurvivalLog-Stacking). With it, clicking a stack in the station puts one in instead of the whole stack, and Fill takes only the part of a stack it needs.
@@ -79,7 +79,7 @@ Settings live in `BepInEx\config\com.dev.survivallog.neighborbasket.cfg`, create
 
 ## Troubleshooting
 
-Check `BepInEx\LogOutput.log` for `===== Neighbor Basket 0.8.7 started`. The same line, plus every press and what it moved or why it moved nothing, is in `BepInEx\neighbor-basket.log`, which survives restarts.
+Check `BepInEx\LogOutput.log` for `===== Neighbor Basket 0.8.10 started`. The same line, plus every press and what it moved or why it moved nothing, is in `BepInEx\neighbor-basket.log`, which survives restarts.
 
 If the station doesn't show, open the neighbour's gift basket at home. If you pressed Game screen, press Basket station at the top right. If the Fill button doesn't show, check that `FillButton` is `true`. If Fill says nothing is in home storage for a kind, then the storage at home has nothing of that kind that can go in the basket.
 

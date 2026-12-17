@@ -8,6 +8,7 @@ public class FillPlanTests
     private const int Tools = 4;
     private const int Cloth = 6;
     private const int Medicine = 9;
+    private const int Letters = 18;
     private const int Food = FillPlan.FoodCategory;
 
     // Value alone, so a test about packing is not about the bonus.
@@ -93,6 +94,17 @@ public class FillPlanTests
         var result = Plan(Wish(Tools), new[] { Item(1, Tools, 90, isForbidden: true), Item(2, Tools, 0), Item(3, Tools, 5) }, Basket());
 
         Assert.Equal(new long[] { 3 }, Ids(result));
+    }
+
+    // Since 1.2, giving the admission letter back raises her affinity once, so the player picks when it goes.
+    [Fact]
+    public void Shift_fill_leaves_the_admission_letter_at_home_even_with_room_for_it()
+    {
+        var letter = Item(FillPlan.AdmissionLetter, Letters, 6, 2, 2);
+        var result = Plan(Wish(Tools), new[] { Item(1, Tools, 10), letter }, Basket());
+
+        Assert.Equal(new long[] { 1 }, Ids(result));
+        Assert.Empty(result.Missing);
     }
 
     [Fact]
