@@ -845,18 +845,15 @@ internal sealed class BasketGame
         try
         {
             _itemClass = Il2CppClassPointerStore<ItemData>.NativeClassPtr;
-            _instanceIdAt = RawDictionary.FieldOffset(Il2CppClassPointerStore<BaseEntity>.NativeClassPtr, "<InstanceId>k__BackingField");
-            _agentConfigIdAt = RawDictionary.FieldOffset(Il2CppClassPointerStore<BaseAgent>.NativeClassPtr, "<AgentConfigId>k__BackingField");
-            _ownerIdAt = RawDictionary.FieldOffset(_itemClass, "<OwnerId>k__BackingField");
-            _configIdAt = RawDictionary.FieldOffset(_itemClass, "<ItemConfigId>k__BackingField");
-            _countAt = RawDictionary.FieldOffset(_itemClass, "<ItemCount>k__BackingField");
-            _sizeAt = RawDictionary.FieldOffset(_itemClass, "<ItemSize>k__BackingField");
-            _posAt = RawDictionary.FieldOffset(_itemClass, "<BagPos>k__BackingField");
-            _useTimesAt = RawDictionary.FieldOffset(_itemClass, "<UseTimes>k__BackingField");
-            _maxUseTimesAt = RawDictionary.FieldOffset(_itemClass, "<MaxUseTimes>k__BackingField");
-            _instanceWeightAt = RawDictionary.FieldOffset(_itemClass, "<InstanceWeight>k__BackingField");
-            _isDirect = _itemClass != IntPtr.Zero && _instanceIdAt > 0 && _agentConfigIdAt > 0 && _ownerIdAt > 0 && _configIdAt > 0 && _countAt > 0 && _sizeAt > 0
-                && _posAt > 0 && _useTimesAt > 0 && _maxUseTimesAt > 0 && _instanceWeightAt > 0;
+
+            var entityClass = Il2CppClassPointerStore<BaseEntity>.NativeClassPtr;
+            var agentClass = Il2CppClassPointerStore<BaseAgent>.NativeClassPtr;
+            var offsets = ItemFields.Find(name => QuietFieldOffset(entityClass, name), name => QuietFieldOffset(agentClass, name),
+                name => QuietFieldOffset(_itemClass, name));
+
+            _isDirect = _itemClass != IntPtr.Zero && offsets != null;
+
+            if (offsets != null) Use(offsets);
         }
         catch (Exception ex)
         {
@@ -867,6 +864,34 @@ internal sealed class BasketGame
         }
 
         if (!_isDirect) _log("reading stacks straight from memory is off (a field was not found), the game's objects are read instead");
+    }
+
+    private void Use(ItemOffsets offsets)
+    {
+        _instanceIdAt = offsets.InstanceId;
+        _agentConfigIdAt = offsets.AgentConfigId;
+        _ownerIdAt = offsets.OwnerId;
+        _configIdAt = offsets.ConfigId;
+        _countAt = offsets.Count;
+        _sizeAt = offsets.Size;
+        _posAt = offsets.Pos;
+        _useTimesAt = offsets.UseTimes;
+        _maxUseTimesAt = offsets.MaxUseTimes;
+        _instanceWeightAt = offsets.InstanceWeight;
+    }
+
+    /// <summary>
+    /// The field's offset in the class or a class it is built on, or -1 when there is none. Asks il2cpp directly:
+    /// Il2CppInterop's own lookup writes an error to the player's log for every name it does not find, and a missing
+    /// field here only means the station reads the game's objects instead.
+    /// </summary>
+    private static int QuietFieldOffset(IntPtr klass, string name)
+    {
+        if (klass == IntPtr.Zero) return -1;
+
+        var field = IL2CPP.il2cpp_class_get_field_from_name(klass, name);
+
+        return field == IntPtr.Zero ? -1 : (int)IL2CPP.il2cpp_field_get_offset(field);
     }
 
     private bool GiveUp(string what)

@@ -4,6 +4,7 @@
 
 - Made for Survival Log 1.2.24330.
 - Fill no longer puts in the University Acceptance Letter. Since Survival Log 1.2, giving it back to her raises her affinity once and she texts you to say thanks, so you choose when it goes.
+- Fixed an error the station left in the game's log on Survival Log 1.2. It reads your stock quickly again.
 
 ## 0.8.9
 
