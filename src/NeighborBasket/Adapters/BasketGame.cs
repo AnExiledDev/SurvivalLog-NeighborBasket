@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using ExiledToolkit.Game;
+using ExiledToolkit.Kit;
 using GameCore.HotUpdate;
 using GameCore.HotUpdate.Battle.Logic;
 using GameCore.HotUpdate.ReduxUI;
@@ -138,6 +139,7 @@ internal sealed class BasketGame
         if (key == _language) return;
 
         _language = key;
+        _contentsPrint = 0;
         ForgetRows();
     }
 
@@ -303,9 +305,9 @@ internal sealed class BasketGame
 
     /// <summary>
     /// What the basket holds, as "name x count" in the game's language, in a stable order. Read every second for the
-    /// gift log, so the text is only made again when the basket's stacks change.
+    /// gift log, so the text is only made again when the basket's stacks or the language change.
     /// </summary>
-    public string BasketContents(long basketId)
+    public string BasketContents(long basketId, bool isChinese)
     {
         var items = GameSingleton.Existing<BattleLogicWorld>()?._ItemManager;
         var config = GameSingleton.Existing<ConfigManager>();
@@ -316,7 +318,7 @@ internal sealed class BasketGame
         _basketStamps.Clear();
         ReadHeld(items, basketId, _basketStamps);
 
-        var print = Core.Print.Mix(Core.Print.Start, _generation);
+        var print = Core.Print.Mix(Core.Print.Mix(Core.Print.Mix(Core.Print.Start, _generation), isChinese), Translation.Version);
 
         foreach (var stamp in _basketStamps)
         {
@@ -337,7 +339,7 @@ internal sealed class BasketGame
         _contentsPrint = print;
         _items = parts;
 
-        return _contents = string.Join(", ", parts);
+        return _contents = JoinTexts.List(isChinese, parts);
     }
 
     /// <summary>The same stacks as the last BasketContents, one "name x count" each; a new list only when they change.</summary>

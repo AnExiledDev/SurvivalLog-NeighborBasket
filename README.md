@@ -53,9 +53,9 @@ The buttons, their tooltips and the messages follow the game's language, English
 
 ## Requirements
 
-- Survival Log 1.2.24330. Built for this version. A game update can break it until the mod is updated.
+- Survival Log 1.2.24510. Built for this version. A game update can break it until the mod is updated.
 - The [BepInEx Pack for Survival Log](https://www.nexusmods.com/survivallog/mods/12), the BepInEx 6 (IL2CPP) build for the game.
-- [Exiled's Toolkit](https://github.com/AnExiledDev/SurvivalLog-ExiledToolkit) 0.19.0 or newer. Neighbor Basket does not load without it. It shows Neighbor Basket's messages as pop-ups, puts the Neighbor app in the phone's dock with the game's apps, and applies settings you change on the Mod Manager's Mods screen without a restart. Its UI size setting also sizes the basket station. Neighbor Basket's own `UiScale` under Interface sets a size for this mod alone. At 0, the default, it follows the Toolkit's.
+- [Exiled's Toolkit](https://github.com/AnExiledDev/SurvivalLog-ExiledToolkit) 0.34.0 or newer. Neighbor Basket does not load without it. It shows Neighbor Basket's messages as pop-ups, puts the Neighbor app in the phone's dock with the game's apps, and applies settings you change on the Mod Manager's Mods screen without a restart. Its UI size setting also sizes the basket station. Neighbor Basket's own `UiScale` under Interface sets a size for this mod alone. At 0, the default, it follows the Toolkit's.
 - Optional: [Stacking](https://github.com/AnExiledDev/SurvivalLog-Stacking). With it, clicking a stack in the station puts one in instead of the whole stack, and Fill takes only the part of a stack it needs.
 - Optional: [Info Pack](https://github.com/AnExiledDev/SurvivalLog-InfoPack) 0.8.13 or newer. With it, the station's stacks show Info Pack's item tooltip, with the progress line under the name.
 - Optional: [Storage Hub](https://github.com/AnExiledDev/SurvivalLog-StorageHub) 0.13.0 or newer. With it, the To storage button shows.

@@ -314,9 +314,9 @@ public static class Texts
 
         if (result.Missing.Count > 0) parts.Add(NoneFound.Say(isChinese, result.IsFoodOnly ? Food.Pick(isChinese) : Join(result.Missing, names, isChinese)));
 
-        return parts.Count == 0 ? Full.Pick(isChinese) : string.Join(" ", parts);
+        return parts.Count == 0 ? Full.Pick(isChinese) : JoinTexts.Sentences(isChinese, parts);
     }
 
     private static string Join(IEnumerable<int> categories, IReadOnlyDictionary<int, string> names, bool isChinese) =>
-        string.Join(isChinese ? "、" : ", ", categories.Select(category => names.TryGetValue(category, out var name) && !string.IsNullOrWhiteSpace(name) ? name : "#" + category));
+        JoinTexts.List(isChinese, categories.Select(category => names.TryGetValue(category, out var name) && !string.IsNullOrWhiteSpace(name) ? name : "#" + category));
 }

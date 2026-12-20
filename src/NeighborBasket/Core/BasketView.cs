@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Text;
+using ExiledToolkit.Kit;
 using ExiledToolkit.Web;
 
 namespace NeighborBasket.Core;
@@ -57,5 +58,5 @@ public static class BasketView
         return Print.Mix(print, basket.Items.Count);
     }
 
-    private static string List(IReadOnlyList<string> items, bool isChinese) => string.Join(isChinese ? "、" : ", ", items);
+    private static string List(IReadOnlyList<string> items, bool isChinese) => JoinTexts.List(isChinese, items);
 }

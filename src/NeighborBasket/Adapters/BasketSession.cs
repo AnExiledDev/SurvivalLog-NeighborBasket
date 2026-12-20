@@ -794,7 +794,7 @@ internal sealed class BasketSession
             var basketId = _game.HomeBasketId();
             var isAway = _game.IsBasketAway();
 
-            _basketContents = basketId == 0 ? "" : _game.BasketContents(basketId);
+            _basketContents = basketId == 0 ? "" : _game.BasketContents(basketId, _isChinese);
 
             if (basketId == 0 && !isAway)
             {

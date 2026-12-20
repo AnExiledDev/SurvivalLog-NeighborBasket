@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.11
+
+- Made for Survival Log 1.2.24510. Needs Exiled's Toolkit 0.34.0 or newer.
+- Cleaned up how the mod keeps its text, so it can be translated.
+- In Chinese, the Fill message no longer has a space between sentences, and the gift log splits the basket's items with 、.
+- After you change the game's language, the gift log writes the basket's items in the new language.
+
 ## 0.8.10
 
 - Made for Survival Log 1.2.24330.
