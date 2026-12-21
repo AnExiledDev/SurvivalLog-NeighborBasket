@@ -106,9 +106,8 @@ public static class Texts
 
     public static readonly Phrase TakeAllTitle = new("Put everything in the basket into your bag, her gifts included", "把篮子里的所有东西放进背包，包括她的回礼");
 
-    public static readonly Phrase TakeAllShort = new("{0} of {1} stacks did not fit in your bag.", "有 {0}/{1} 组放不进背包。");
-
-    public static readonly Phrase TakeAllShortOne = new("1 stack did not fit in your bag.", "有 1 组放不进背包。");
+    /// <summary>{0} is the stacks the basket held, {1} the ones that did not fit.</summary>
+    public static readonly Counted TakeAllShort = new(new("1 stack did not fit in your bag.", "有 1 组放不进背包。"), new("{1} of {0} stacks did not fit in your bag.", "有 {1}/{0} 组放不进背包。"));
 
     public static readonly Phrase BreakButton = new("Break down", "拆解");
 
@@ -116,9 +115,8 @@ public static class Texts
 
     public static readonly Phrase BreakStarted = new("Breaking down {0} by hand.", "正在手工拆解 {0} 件。");
 
-    public static readonly Phrase BreakShort = new("{0} of {1} gifts could not be broken down, because your bag was full or the game did not allow it. Any that made it to your bag are still there.", "有 {0}/{1} 件回礼无法拆解，可能是背包满了或游戏不允许。已经放进背包的还在背包里。");
-
-    public static readonly Phrase BreakShortOne = new("1 gift could not be broken down, because your bag was full or the game did not allow it. If it made it to your bag, it is still there.", "有 1 件回礼无法拆解，可能是背包满了或游戏不允许。如果已经放进背包，它还在背包里。");
+    /// <summary>{0} is the gifts to break down, {1} the ones that could not be.</summary>
+    public static readonly Counted BreakShort = new(new("1 gift could not be broken down, because your bag was full or the game did not allow it. If it made it to your bag, it is still there.", "有 1 件回礼无法拆解，可能是背包满了或游戏不允许。如果已经放进背包，它还在背包里。"), new("{1} of {0} gifts could not be broken down, because your bag was full or the game did not allow it. Any that made it to your bag are still there.", "有 {1}/{0} 件回礼无法拆解，可能是背包满了或游戏不允许。已经放进背包的还在背包里。"));
 
     public static readonly Phrase AppTile = new("Neighbor", "邻居");
 
@@ -182,9 +180,8 @@ public static class Texts
 
     public static readonly Phrase CardProgressValue = new("{0} / {1}, affinity {2} (good ending at {3})", "{0} / {1}，好感 {2}（达到 {3} 为好结局）");
 
-    public static readonly Phrase CardFills = new("Fill adds {0} stacks from storage, about +{1} progress.", "装篮会从储物放入 {0} 组，约 +{1} 进度。");
-
-    public static readonly Phrase CardFillsOne = new("Fill adds 1 stack from storage, about +{0} progress.", "装篮会从储物放入 1 组，约 +{0} 进度。");
+    /// <summary>{0} is the stacks Fill adds, {1} the progress they bring.</summary>
+    public static readonly Counted CardFills = new(new("Fill adds {0} stack from storage, about +{1} progress.", "装篮会从储物放入 {0} 组，约 +{1} 进度。"), new("Fill adds {0} stacks from storage, about +{1} progress.", "装篮会从储物放入 {0} 组，约 +{1} 进度。"));
 
     public static readonly Phrase CardFillsFood = new("Fill adds {0} food from storage.", "装篮会从储物放入 {0} 组食物。");
 
@@ -245,10 +242,10 @@ public static class Texts
     public static IReadOnlyList<Phrase> All { get; } = new[]
     {
         Source, FillButton, FillTitle, CallBackButton, CallBackTitle, Filled, FilledFood, NoneFound, NotMoved, NoNeighbor, Away, Pending, Full, GoalMet, ProgressOne, ProgressEach, NotOpen, Food, CalledBack, NotAway, Failed,
-        TierDrop, StruggleSoon, CrisisDeadline, Struggle, StruggleNeed, Streak, BasketSatiety, PutAwayButton, PutAwayTitle, NoStorageHub, TakeAllButton, TakeAllTitle, TakeAllShort, TakeAllShortOne, BreakButton, BreakTitle, BreakStarted, BreakShort, BreakShortOne, Capped, Dying,
+        TierDrop, StruggleSoon, CrisisDeadline, Struggle, StruggleNeed, Streak, BasketSatiety, PutAwayButton, PutAwayTitle, NoStorageHub, TakeAllButton, TakeAllTitle, BreakButton, BreakTitle, BreakStarted, Capped, Dying,
         AppTile, AppTitle, AppBack, AppEmpty, AppNoRescue, AppAffinity, AppAffinityValue, AppProgress, AppStreak, AppStrugglesLeft, AppDay, AppSent, AppReturned, AppSaid, AppGained, AppNothing,
         CardCondition, CardTier, CardDrops, CardStruggleIn, CardStruggling, CardDying, CardSatiety, CardSatietyValue, CardTrouble, CardTroubleOf, CardDue, CardStreakToday, CardStreakSent,
-        CardProgressValue, CardFills, CardFillsOne, CardFillsFood, CardFillsNothing,
+        CardProgressValue, CardFillsFood, CardFillsNothing,
         StationButton, GameScreen, TakeFrom, TakeFromSub, AllStorage, StorageGroup, OnYou, YourBag, SheWants, Everything, Search, WantedTag, NothingHere, NothingWanted, AddHint,
         BasketTitle, Cells, TakeHint, WeightLabel, KgFree, IfSent, SendButton, NextDoor, CannotTake, AddFailed, TakeFailed,
         HudBasket, HudBasketTitle, BasketAwayValue, BasketEmptyValue,
@@ -278,11 +275,11 @@ public static class Texts
 
     /// <summary>The toast when some of the basket's <paramref name="total"/> stacks did not fit in the bag.</summary>
     public static string BagShort(int failed, int total, bool isChinese) =>
-        total == 1 ? TakeAllShortOne.Pick(isChinese) : TakeAllShort.Say(isChinese, failed, total);
+        TakeAllShort.Say(isChinese, total, failed);
 
     /// <summary>The toast when some of the <paramref name="total"/> gifts could not be broken down.</summary>
     public static string BreakDownShort(int failed, int total, bool isChinese) =>
-        total == 1 ? BreakShortOne.Pick(isChinese) : BreakShort.Say(isChinese, failed, total);
+        BreakShort.Say(isChinese, total, failed);
 
     /// <summary>
     /// The toast after a Fill press. Category names come from the game's wish list; a category it did not name is
