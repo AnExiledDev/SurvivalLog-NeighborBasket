@@ -156,6 +156,9 @@ public static class Texts
 
     public static readonly Phrase CardTier = new("Tier {0}", "第 {0} 档");
 
+    /// <summary>Two parts of one line, like her tier and when it next drops.</summary>
+    public static readonly Phrase Clause = new("{0}, {1}", "{0}，{1}");
+
     public static readonly Phrase CardDrops = new("drops in {0} h", "{0} 小时后下降");
 
     public static readonly Phrase CardStruggleIn = new("struggles in {0} h", "{0} 小时后陷入挣扎");

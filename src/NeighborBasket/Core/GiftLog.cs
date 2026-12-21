@@ -123,6 +123,7 @@ public static class AppView
         json.Append("\"title\":").Append(JsText.Literal(Texts.AppTitle.Pick(isChinese)));
         json.Append(",\"back\":").Append(JsText.Literal(Texts.AppBack.Pick(isChinese)));
         json.Append(",\"empty\":").Append(JsText.Literal(Texts.AppEmpty.Pick(isChinese)));
+        json.Append(",\"clause\":").Append(JsText.Literal(Texts.Clause.Pick(isChinese)));
         json.Append(",\"rows\":[");
         json.Append(string.Join(",", Rows(need, tracker, troubleName, warnHours, isChinese).Select(CardView.RowJson)));
 

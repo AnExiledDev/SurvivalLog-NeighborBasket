@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.13
+
+- Made for Survival Log 1.2.24510. Needs Exiled's Toolkit 0.38.0 or newer.
+- In Chinese, her condition on the basket station and the phone app joins the tier and when it next drops with the Chinese comma.
+
 ## 0.8.12
 
 - Made for Survival Log 1.2.24510. Needs Exiled's Toolkit 0.38.0 or newer.

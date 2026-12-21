@@ -332,6 +332,11 @@
     '<div class="nbs-side"><div class="nbs-pane" data-s="side"></div><button class="nbs-btn is-quiet" data-act="game" style="flex:none" data-s="game"></button></div>' +
     '<div class="nbs-tip"></div><div class="nbs-fit"></div>';
 
+  // Two parts of one line, joined by the line the plugin sends in the game language: "Tier 3, drops in 5 h".
+  function clause(line, first, second) {
+    return line.replace(/\{(\d)\}/g, function (token, slot) { return slot === '0' ? first : second; });
+  }
+
   function fill(node, name, html) {
     var el = node.__slots[name];
 
@@ -590,7 +595,7 @@
     var tierName = state.wish && state.wish.tierName ? String(state.wish.tierName) : '';
     var rows = (data.rows || []).map(function (row) {
       var name = row.tier ? (tierName || row.tier) : '';
-      var value = name && row.value ? name + ', ' + row.value : (name || row.value);
+      var value = name && row.value ? clause(labels.clause, name, row.value) : (name || row.value);
 
       return '<div class="nbs-stat"><span>' + esc(row.label) + '</span><span class="' + (row.tone ? 'is-' + row.tone : '') + '">' + esc(value) + '</span></div>';
     }).join('');
@@ -1360,7 +1365,7 @@
     (data.rows || []).forEach(function (row) {
       var line = make(doc, 'div', 'slnb-row');
 
-      var value = row.tier && row.value ? row.tier + ', ' + row.value : (row.tier || row.value);
+      var value = row.tier && row.value ? clause(data.clause, row.tier, row.value) : (row.tier || row.value);
 
       line.appendChild(make(doc, 'span', 'slnb-row-label', row.label));
       line.appendChild(make(doc, 'span', 'slnb-row-value' + (row.tone ? ' is-' + row.tone : ''), value));

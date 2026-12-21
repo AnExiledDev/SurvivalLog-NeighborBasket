@@ -154,6 +154,7 @@ public static class StationView
             ("fill", Texts.FillButton), ("fillTitle", Texts.FillTitle), ("putAway", Texts.PutAwayButton),
             ("putAwayTitle", Texts.PutAwayTitle), ("callBack", Texts.CallBackButton), ("callBackTitle", Texts.CallBackTitle), ("away", Texts.Away), ("each", Texts.ProgressEach), ("one", Texts.ProgressOne),
             ("toBag", Texts.TakeAllButton), ("toBagTitle", Texts.TakeAllTitle), ("breakDown", Texts.BreakButton), ("breakDownTitle", Texts.BreakTitle),
+            ("clause", Texts.Clause),
         };
 
         return "{" + string.Join(",", labels.Select(label => JsText.Literal(label.Key) + ":" + JsText.Literal(label.Text.Pick(isChinese)))) + "}";

@@ -182,6 +182,16 @@ public class PhoneAppTests
 
     private int Entries() => (int)_engine.Evaluate("doc.querySelectorAll('.slnb-entry').length").AsNumber();
 
+    [Fact]
+    public void The_app_joins_the_tier_and_its_drop_time_with_the_clause_it_was_sent()
+    {
+        OpenApp();
+        Run("window.__slneighborbasket.app({ title: 'Neighbor', back: 'Back', empty: 'Nothing yet', clause: '{0}\\uff0c{1}', "
+            + "rows: [{ label: 'Condition', value: 'drops in 5 h', tier: 'Tier 3' }], days: [] }); for (var i = 0; i < 5; i++) nextFrame();");
+
+        Assert.Equal("Tier 3\uff0cdrops in 5 h", _engine.Evaluate("doc.querySelector('.slnb-row-value').textContent").AsString());
+    }
+
     // The plugin answers 'app' only when something changed. An app that holds nothing yet must ask afresh, or it waits
     // for the next change with an empty screen.
     [Fact]
