@@ -25,7 +25,7 @@ Keeping a neighbour alive means opening the basket, reading what she wants, then
 [/list]
 Fill never sends the basket, so check what went in, then press Send basket.
 
-Works in English and Chinese.
+Works in English, Chinese, Korean, Japanese, Russian and French. Korean, Japanese, Russian and French are machine translations and need Exiled's Toolkit 0.47.0 or later. The game has no French pack, so to get French, pick it in the Toolkit's Language setting.
 
 The mod adds no data of its own to your save. The phone app's log is kept in a separate file per save in the config folder. Every move is a real one, the same as moving items into the basket by hand. You can remove the mod at any time.
 
@@ -43,7 +43,7 @@ The mod adds no data of its own to your save. The phone app's log is kept in a s
 
 [size=5]Requirements[/size]
 [list]
-[*]Survival Log 1.2.24510. A game update can break it until the mod is updated.[/*]
+[*]Survival Log 1.2.24806. A game update can break it until the mod is updated.[/*]
 [*][url=https://www.nexusmods.com/survivallog/mods/12]BepInEx for Survival Log[/url]. Install it first.[/*]
 [*][url=https://www.nexusmods.com/survivallog/mods/61]Exiled's Toolkit[/url] 0.38.0 or newer. Neighbor Basket does not load without it. It shows Neighbor Basket's messages as pop-ups, puts the Neighbor app in the phone's dock with the game's apps, and applies settings you change on the Mod Manager's Mods screen without a restart. Its UI size setting also sizes the basket station. Neighbor Basket's own UiScale setting can set a size for this mod alone.[/*]
 [*]Optional: Stacking. With it, clicking a stack in the station puts one in instead of the whole stack, and Fill takes only the part of a stack it needs.[/*]
@@ -98,7 +98,7 @@ Open source under MIT: [url=https://github.com/AnExiledDev/SurvivalLog-NeighborB
 [/list]
 「装篮」不会替你送出篮子，确认放入的物品后，再按「送出篮子」。
 
-支持中文和英文。
+支持英文、中文、韩文、日文、俄文和法文。韩文、日文、俄文和法文是机器翻译，需要 Exiled's Toolkit 0.47.0 或更高版本。游戏没有法语翻译包，想用法语请在 Toolkit 的「Language」设置中选择。
 
 本模组不会往存档里写入自己的数据。手机应用的记录按存档另存在配置文件夹中。物品的移动是真实的，和你亲手放进篮子一样。你可以随时移除本模组。
 
@@ -115,7 +115,7 @@ Open source under MIT: [url=https://github.com/AnExiledDev/SurvivalLog-NeighborB
 
 [size=5]前置要求[/size]
 [list]
-[*]Survival Log 1.2.24510。游戏更新后模组可能暂时失效，直到模组更新为止。[/*]
+[*]Survival Log 1.2.24806。游戏更新后模组可能暂时失效，直到模组更新为止。[/*]
 [*][url=https://www.nexusmods.com/survivallog/mods/12]BepInEx for Survival Log[/url]，请先安装。[/*]
 [*][url=https://www.nexusmods.com/survivallog/mods/61]Exiled's Toolkit[/url] 0.38.0 或更新版本。没有它本模组不会加载。它把本模组的提示以弹窗显示，把「邻居」手机应用和游戏的其他应用一起放在手机底部的程序栏里，并让你在 Mod Manager 的「模组」界面修改的设置无需重启即可生效。它的界面大小设置也会调整篮子工作台的大小。还可以用 Neighbor Basket 自己的 UiScale 设置单独调整本模组的大小。[/*]
 [*]可选：Stacking。安装后在工作台点击一组物品只放入一件，而不是整组，「装篮」也只拿一组中需要的几件。[/*]

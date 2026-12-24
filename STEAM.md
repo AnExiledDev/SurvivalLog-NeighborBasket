@@ -5,7 +5,7 @@ Required items: Exiled's Toolkit (3857695440) and Mod Manager (3857707463).
 Description (Steam BBCode):
 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3857711972][img]https://sldb.core-directive.com/media/steam/needs-bepinex.png?v=2[/img][/url]
 [img]https://sldb.core-directive.com/media/steam/save/1-save-safe.png?v=2[/img]
-[img]https://sldb.core-directive.com/media/steam/languages.png?v=1[/img]
+[img]https://sldb.core-directive.com/media/steam/languages-6.png?v=1[/img]
 [url=https://sldb.core-directive.com/mods/neighbor-basket/]This mod's page and the install guide in your language / 中文模组页面和安装教程 / 한국어 설치 가이드 / 日本語の導入ガイド / Как установить (на русском) / Guide d'installation en français[/url]
 
 [h2]Before you subscribe[/h2]
@@ -14,7 +14,7 @@ Description (Steam BBCode):
 [*]It also needs [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3857695440]Exiled's Toolkit[/url] 0.38.0 or later and [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3857707463]Mod Manager[/url] 0.22.1 or later. Mod Manager also lets you change the settings in game. Optional: [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3857783010]Stacking[/url] lets Fill take part of a stack, [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3857806452]Info Pack[/url] adds its item tooltips, and [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3857806777]Storage Hub[/url] adds the To storage button.[/*]
 [*]BepInEx mods can do anything on your PC, and nobody checks them. Only install mods from authors you trust.[/*]
 [*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3857707463]Mod Manager[/url] installs this mod when you subscribe and removes it when you unsubscribe.[/*]
-[*]Made for Survival Log 1.2.24510. A game update can break it until the mod is updated.[/*]
+[*]Made for Survival Log 1.2.24806. A game update can break it until the mod is updated.[/*]
 [/list]
 
 Keeping a neighbour alive means opening the basket, reading what she wants, then digging through your storage for one of each kind before time runs out. Neighbor Basket opens a basket station with all your storage beside the basket, and its Fill button does the digging for you.
@@ -27,6 +27,7 @@ Keeping a neighbour alive means opening the basket, reading what she wants, then
 [*][b]Warnings:[/b] A message before her condition drops, before her trouble's deadline and before the send streak breaks.[/*]
 [*][b]Neighbor app:[/b] A phone app with how she is doing, and a log by day of what you sent and what came back.[/*]
 [*][b]Break down, To bag and To storage:[/b] Take her gifts apart, or empty the basket into your bag or storage.[/*]
+[*][b]Six languages:[/b] English, Chinese, Korean, Japanese, Russian and French. Korean, Japanese, Russian and French are machine translations and need Exiled's Toolkit 0.47.0 or later. The game has no French pack, so to get French, pick it in Exiled's Toolkit's Language setting.[/*]
 [/list]
 
 Fill never sends the basket, so check what went in, then press Send basket. Every move is real, the same as moving items by hand.
@@ -48,7 +49,7 @@ For bugs, send BepInEx\LogOutput.log and BepInEx\neighbor-basket.log.
 [*]还需要 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3857695440]Exiled's Toolkit[/url] 0.38.0 或更高版本和 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3857707463]Mod Manager[/url] 0.22.1 或更高版本。Mod Manager 还可以让你在游戏里修改设置。以下是可选的：装了 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3857783010]Stacking[/url]，「装篮」可以只拿一组中的几件；装了 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3857806452]Info Pack[/url]，会显示它的物品提示；装了 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3857806777]Storage Hub[/url]，会显示「放进储物」按钮。[/*]
 [*]BepInEx 模组能在你的电脑上做任何事，且无人审核。只安装你信任的作者的模组。[/*]
 [*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3857707463]Mod Manager[/url] 会在你订阅时自动安装本模组，取消订阅时自动移除。[/*]
-[*]适用于 Survival Log 1.2.24510。游戏更新后模组可能暂时失效，直到模组更新为止。[/*]
+[*]适用于 Survival Log 1.2.24806。游戏更新后模组可能暂时失效，直到模组更新为止。[/*]
 [/list]
 
 想让邻居活下去，就得打开篮子、看她想要什么，再赶在时间用完之前，从储物里把每一类物品各翻出一件。Neighbor Basket 打开篮子时会显示篮子工作台，把所有储物放在篮子旁边，「装篮」按钮会替你翻找。
@@ -61,6 +62,7 @@ For bugs, send BepInEx\LogOutput.log and BepInEx\neighbor-basket.log.
 [*][b]提醒：[/b]在她的状态下降、困境到期和连续赠送中断之前弹出提醒。[/*]
 [*][b]「邻居」手机应用：[/b]显示她的状况，并按天记录送出和送回的物品。[/*]
 [*][b]拆解、放进背包和放进储物：[/b]拆开她的回礼，或把篮子里的东西放进背包或储物。[/*]
+[*][b]六种语言：[/b]英文、中文、韩文、日文、俄文和法文。韩文、日文、俄文和法文是机器翻译，需要 Exiled's Toolkit 0.47.0 或更高版本。游戏没有法语翻译包，想用法语请在 Exiled's Toolkit 的「Language」设置中选择。[/*]
 [/list]
 
 「装篮」不会替你送出篮子，确认放入的物品后，再按「送出篮子」。物品的移动是真实的，和你亲手放进篮子一样。

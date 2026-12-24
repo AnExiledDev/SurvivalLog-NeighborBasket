@@ -1,0 +1,667 @@
+{
+  "format": 1,
+  "language": "ru-RU",
+  "name": "Русский",
+  "author": "Exiled",
+  "machine": true,
+  "entries": {
+    "NeighborBasket.Texts.Source": {
+      "en": "Neighbor Basket",
+      "zh": "邻居篮子",
+      "text": "Neighbor Basket"
+    },
+    "NeighborBasket.Texts.FillButton": {
+      "en": "Fill",
+      "zh": "装篮",
+      "text": "Заполнить"
+    },
+    "NeighborBasket.Texts.FillTitle": {
+      "en": "Put in enough from your home storage for a big jump in her condition, using what you have most of. Shift-click packs the basket as full as it goes",
+      "zh": "从家中储物里放入足够让她状态大幅提升的物品，优先用你最多的东西。按住 Shift 单击会把篮子尽量装满",
+      "text": "Положить из домашних хранилищ столько, чтобы состояние соседки заметно улучшилось, начиная с того, чего у вас больше всего. Нажмите с Shift, чтобы набить корзину до предела"
+    },
+    "NeighborBasket.Texts.CallBackButton": {
+      "en": "Call back",
+      "zh": "召回",
+      "text": "Вернуть"
+    },
+    "NeighborBasket.Texts.CallBackTitle": {
+      "en": "Bring the basket home now",
+      "zh": "让篮子现在就回来",
+      "text": "Вернуть корзину домой прямо сейчас"
+    },
+    "NeighborBasket.Texts.Filled": {
+      "en": "Put {0} in the basket, about +{1} progress.",
+      "zh": "已放入 {0} 组，约 +{1} 进度。",
+      "text": "Положено в корзину стопок: {0}, прогресс примерно +{1}."
+    },
+    "NeighborBasket.Texts.FilledFood": {
+      "en": "Put {0} food in the basket.",
+      "zh": "已放入 {0} 件食物。",
+      "text": "Положено в корзину еды: {0}."
+    },
+    "NeighborBasket.Texts.NoneFound": {
+      "en": "Nothing in home storage for: {0}.",
+      "zh": "家中储物里没有：{0}。",
+      "text": "Нет в домашних хранилищах: {0}."
+    },
+    "NeighborBasket.Texts.NotMoved": {
+      "en": "{0} could not be moved.",
+      "zh": "{0} 件无法放入。",
+      "text": "Не удалось переместить: {0}."
+    },
+    "NeighborBasket.Texts.NoNeighbor": {
+      "en": "Nobody is waiting on this basket.",
+      "zh": "现在没有人在等这个篮子。",
+      "text": "Сейчас эту корзину никто не ждёт."
+    },
+    "NeighborBasket.Texts.Away": {
+      "en": "The basket is away.",
+      "zh": "篮子还没回来。",
+      "text": "Корзина не дома."
+    },
+    "NeighborBasket.Texts.Pending": {
+      "en": "She has not said what she wants yet.",
+      "zh": "她还没说想要什么。",
+      "text": "Она ещё не сказала, чего хочет."
+    },
+    "NeighborBasket.Texts.Full": {
+      "en": "The basket is full.",
+      "zh": "篮子已经满了。",
+      "text": "Корзина полна."
+    },
+    "NeighborBasket.Texts.Capped": {
+      "en": "The FillShare limit stops Fill from taking any more. Click items in yourself.",
+      "zh": "受 FillShare 限制，「装篮」不能再多拿了。请自己点击放入。",
+      "text": "Ограничение FillShare не даёт кнопке «Заполнить» взять больше. Добавьте предметы сами, нажимая на них."
+    },
+    "NeighborBasket.Texts.GoalMet": {
+      "en": "The basket already holds enough. Shift-click Fill to pack it full.",
+      "zh": "篮子里的东西已经够了。按住 Shift 单击「装篮」可以装满。",
+      "text": "В корзине уже достаточно. Нажмите «Заполнить» с Shift, чтобы набить её доверху."
+    },
+    "NeighborBasket.Texts.ProgressOne": {
+      "en": "+{0} progress",
+      "zh": "+{0} 进度",
+      "text": "+{0} к прогрессу"
+    },
+    "NeighborBasket.Texts.ProgressEach": {
+      "en": "+{0} progress for one, +{1} for all {2}",
+      "zh": "放入一件 +{0} 进度，全部 {2} 件 +{1}",
+      "text": "+{0} к прогрессу за одну штуку, +{1} за все {2}"
+    },
+    "NeighborBasket.Texts.NotOpen": {
+      "en": "Open the basket first.",
+      "zh": "请先打开篮子。",
+      "text": "Сначала откройте корзину."
+    },
+    "NeighborBasket.Texts.Food": {
+      "en": "food",
+      "zh": "食物",
+      "text": "еда"
+    },
+    "NeighborBasket.Texts.CalledBack": {
+      "en": "The basket is on its way home.",
+      "zh": "篮子正在回来的路上。",
+      "text": "Корзина возвращается домой."
+    },
+    "NeighborBasket.Texts.NotAway": {
+      "en": "The basket is already home.",
+      "zh": "篮子已经在家了。",
+      "text": "Корзина уже дома."
+    },
+    "NeighborBasket.Texts.Failed": {
+      "en": "Neighbor Basket ran into an error. See BepInEx/neighbor-basket.log.",
+      "zh": "邻居篮子出错，详见 BepInEx/neighbor-basket.log。",
+      "text": "В Neighbor Basket произошла ошибка. Смотрите BepInEx/neighbor-basket.log."
+    },
+    "NeighborBasket.Texts.TierDrop": {
+      "en": "About {0} h until her condition drops a step. Send the basket before then.",
+      "zh": "约 {0} 小时后她的状态会下降一档。在那之前送出篮子。",
+      "text": "Примерно через {0} ч её состояние упадёт на уровень. Отправьте корзину до этого."
+    },
+    "NeighborBasket.Texts.StruggleSoon": {
+      "en": "About {0} h until she starts to struggle. Send the basket before then.",
+      "zh": "约 {0} 小时后她会陷入挣扎。在那之前送出篮子。",
+      "text": "Примерно через {0} ч она окажется на грани. Отправьте корзину до этого."
+    },
+    "NeighborBasket.Texts.CrisisDeadline": {
+      "en": "About {0} h left to help with her trouble. One item of the kind she asked for is enough.",
+      "zh": "她遇到的麻烦还剩约 {0} 小时。送一件她要的那类物品就够了。",
+      "text": "Осталось около {0} ч, чтобы помочь ей с бедой. Хватит одного предмета того типа, о котором она просила."
+    },
+    "NeighborBasket.Texts.Struggle": {
+      "en": "She is struggling. About {0} h left to send her food.",
+      "zh": "她正在挣扎，还剩约 {0} 小时送食物给她。",
+      "text": "Она на грани. Осталось около {0} ч, чтобы отправить ей еду."
+    },
+    "NeighborBasket.Texts.StruggleNeed": {
+      "en": "She is struggling. About {0} h left to send her food: at least {1} satiety pulls her through, {2} or more for a better recovery.",
+      "zh": "她正在挣扎，还剩约 {0} 小时送食物给她：至少 {1} 饱腹能让她撑过去，{2} 以上恢复得更好。",
+      "text": "Она на грани. Осталось около {0} ч, чтобы отправить ей еду: если сытости не меньше {1}, она выкарабкается, а от {2} восстановится лучше."
+    },
+    "NeighborBasket.Texts.Streak": {
+      "en": "Send the basket today to keep the streak ({0} of {1} days). About {2} h left today.",
+      "zh": "今天送出篮子才能保住连续赠送（{0}/{1} 天）。今天还剩约 {2} 小时。",
+      "text": "Отправьте корзину сегодня, чтобы не прервать серию ({0} из {1} дн.). До конца дня около {2} ч."
+    },
+    "NeighborBasket.Texts.HudTierDrop": {
+      "en": "Condition drops in {0} h",
+      "zh": "{0} 小时后状态下降一档",
+      "text": "Состояние упадёт через {0} ч"
+    },
+    "NeighborBasket.Texts.HudStruggleSoon": {
+      "en": "Struggle starts in {0} h",
+      "zh": "{0} 小时后陷入挣扎",
+      "text": "Будет на грани через {0} ч"
+    },
+    "NeighborBasket.Texts.HudCrisis": {
+      "en": "Trouble runs out in {0} h",
+      "zh": "她的麻烦还剩 {0} 小时",
+      "text": "На помощь в беде осталось {0} ч"
+    },
+    "NeighborBasket.Texts.HudStruggle": {
+      "en": "Struggling: send food within {0} h",
+      "zh": "挣扎中：{0} 小时内送食物",
+      "text": "На грани: отправьте еду за {0} ч"
+    },
+    "NeighborBasket.Texts.HudDying": {
+      "en": "Dying: send food now",
+      "zh": "快不行了：马上送食物",
+      "text": "Умирает: срочно отправьте еду"
+    },
+    "NeighborBasket.Texts.HudStreak": {
+      "en": "Streak breaks in {0} h",
+      "zh": "连续赠送 {0} 小时后中断",
+      "text": "Серия прервётся через {0} ч"
+    },
+    "NeighborBasket.Texts.HudMore": {
+      "en": "+{0} more",
+      "zh": "另有 {0} 条",
+      "text": "ещё {0}"
+    },
+    "NeighborBasket.Texts.HudTitle": {
+      "en": "Neighbor alerts",
+      "zh": "邻居提醒",
+      "text": "Оповещения о соседке"
+    },
+    "NeighborBasket.Texts.HudBasket": {
+      "en": "In the basket: {0}",
+      "zh": "篮子里有：{0}",
+      "text": "В корзине: {0}"
+    },
+    "NeighborBasket.Texts.HudBasketTitle": {
+      "en": "In her basket",
+      "zh": "她的篮子里有",
+      "text": "В её корзине"
+    },
+    "NeighborBasket.Texts.BasketAwayValue": {
+      "en": "With her, not back yet",
+      "zh": "在她那里，还没回来",
+      "text": "У соседки, ещё не вернулась"
+    },
+    "NeighborBasket.Texts.BasketEmptyValue": {
+      "en": "Empty",
+      "zh": "空的",
+      "text": "Пусто"
+    },
+    "NeighborBasket.Texts.BasketSatiety": {
+      "en": "The basket holds {0} satiety; she needs at least {1}.",
+      "zh": "篮子里共有 {0} 饱腹，她至少需要 {1}。",
+      "text": "Сытость еды в корзине: {0}. Соседке нужно не меньше {1}."
+    },
+    "NeighborBasket.Texts.PutAwayButton": {
+      "en": "To storage",
+      "zh": "放进储物",
+      "text": "В хранилище"
+    },
+    "NeighborBasket.Texts.PutAwayTitle": {
+      "en": "Put everything in the basket into your home storage, the same way Storage Hub puts the bag away",
+      "zh": "把篮子里的所有东西收进家中储物，和储物中心收纳背包的方式一样",
+      "text": "Убрать всё из корзины в домашние хранилища, так же как Storage Hub разбирает сумку"
+    },
+    "NeighborBasket.Texts.NoStorageHub": {
+      "en": "To storage needs Storage Hub.",
+      "zh": "「放进储物」需要储物中心模组。",
+      "text": "Для кнопки «В хранилище» нужен Storage Hub."
+    },
+    "NeighborBasket.Texts.TakeAllButton": {
+      "en": "To bag",
+      "zh": "放进背包",
+      "text": "В сумку"
+    },
+    "NeighborBasket.Texts.TakeAllTitle": {
+      "en": "Put everything in the basket into your bag, her gifts included",
+      "zh": "把篮子里的所有东西放进背包，包括她的回礼",
+      "text": "Переложить всё из корзины в сумку, включая подарки соседки"
+    },
+    "NeighborBasket.Texts.TakeAllShort.One": {
+      "en": "1 stack did not fit in your bag.",
+      "zh": "有 1 组放不进背包。",
+      "text": "1 стопка не поместилась в сумку."
+    },
+    "NeighborBasket.Texts.TakeAllShort.Many": {
+      "en": "{1} of {0} stacks did not fit in your bag.",
+      "zh": "有 {1}/{0} 组放不进背包。",
+      "text": "Не поместилось в сумку: {1} из {0} стопок.",
+      "counts": {
+        "one": "Не поместилось в сумку: {1} из {0} стопки.",
+        "few": "Не поместилось в сумку: {1} из {0} стопок.",
+        "many": "Не поместилось в сумку: {1} из {0} стопок.",
+        "other": "Не поместилось в сумку: {1} из {0} стопки."
+      }
+    },
+    "NeighborBasket.Texts.BreakButton": {
+      "en": "Break down",
+      "zh": "拆解",
+      "text": "Разобрать"
+    },
+    "NeighborBasket.Texts.BreakTitle": {
+      "en": "Take apart the gifts in the basket that break down by hand. They go to your bag first, then your character uses them one at a time, the same as pressing Use.",
+      "zh": "把篮子里能手工拆开的回礼拆成材料。它们先放进背包，再由角色逐件「使用」拆开。",
+      "text": "Разобрать подарки в корзине, которые разбираются вручную. Сначала они попадут в сумку, а потом персонаж использует их по одному, как при нажатии «Использовать»."
+    },
+    "NeighborBasket.Texts.BreakStarted": {
+      "en": "Breaking down {0} by hand.",
+      "zh": "正在手工拆解 {0} 件。",
+      "text": "Разбирается вручную: {0}."
+    },
+    "NeighborBasket.Texts.BreakShort.One": {
+      "en": "1 gift could not be broken down, because your bag was full or the game did not allow it. If it made it to your bag, it is still there.",
+      "zh": "有 1 件回礼无法拆解，可能是背包满了或游戏不允许。如果已经放进背包，它还在背包里。",
+      "text": "Не удалось разобрать 1 подарок: сумка была полна или игра этого не позволила. Если он попал в сумку, он всё ещё там."
+    },
+    "NeighborBasket.Texts.BreakShort.Many": {
+      "en": "{1} of {0} gifts could not be broken down, because your bag was full or the game did not allow it. Any that made it to your bag are still there.",
+      "zh": "有 {1}/{0} 件回礼无法拆解，可能是背包满了或游戏不允许。已经放进背包的还在背包里。",
+      "text": "Не удалось разобрать {1} из {0} подарков: сумка была полна или игра этого не позволила. Всё, что попало в сумку, всё ещё там.",
+      "counts": {
+        "one": "Не удалось разобрать {1} из {0} подарка: сумка была полна или игра этого не позволила. Всё, что попало в сумку, всё ещё там.",
+        "few": "Не удалось разобрать {1} из {0} подарков: сумка была полна или игра этого не позволила. Всё, что попало в сумку, всё ещё там.",
+        "many": "Не удалось разобрать {1} из {0} подарков: сумка была полна или игра этого не позволила. Всё, что попало в сумку, всё ещё там.",
+        "other": "Не удалось разобрать {1} из {0} подарка: сумка была полна или игра этого не позволила. Всё, что попало в сумку, всё ещё там."
+      }
+    },
+    "NeighborBasket.Texts.AppTile": {
+      "en": "Neighbor",
+      "zh": "邻居",
+      "text": "Соседка"
+    },
+    "NeighborBasket.Texts.AppBack": {
+      "en": "Back",
+      "zh": "返回",
+      "text": "Назад"
+    },
+    "NeighborBasket.Texts.AppEmpty": {
+      "en": "Nothing logged yet. Sends, returns and her thoughts show here from now on.",
+      "zh": "还没有记录。之后的送出、送回和她的心声都会显示在这里。",
+      "text": "Записей пока нет. Теперь здесь будут появляться отправки, ответные подарки и мысли соседки."
+    },
+    "NeighborBasket.Texts.AppNoRescue": {
+      "en": "Nobody to help right now.",
+      "zh": "现在没有需要帮助的人。",
+      "text": "Сейчас помогать некому."
+    },
+    "NeighborBasket.Texts.AppAffinity": {
+      "en": "Affinity",
+      "zh": "好感",
+      "text": "Расположение"
+    },
+    "NeighborBasket.Texts.AppAffinityValue": {
+      "en": "{0} (good ending at {1})",
+      "zh": "{0}（达到 {1} 为好结局）",
+      "text": "{0} (хорошая концовка при {1})"
+    },
+    "NeighborBasket.Texts.AppProgress": {
+      "en": "Progress",
+      "zh": "进度",
+      "text": "Прогресс"
+    },
+    "NeighborBasket.Texts.AppStreak": {
+      "en": "Send streak",
+      "zh": "连续赠送",
+      "text": "Серия отправок"
+    },
+    "NeighborBasket.Texts.AppStrugglesLeft": {
+      "en": "Struggles left",
+      "zh": "剩余挣扎次数",
+      "text": "Осталось шансов выжить"
+    },
+    "NeighborBasket.Texts.AppDay": {
+      "en": "Day {0}",
+      "zh": "第 {0} 天",
+      "text": "День {0}"
+    },
+    "NeighborBasket.Texts.AppSent": {
+      "en": "Sent",
+      "zh": "送出",
+      "text": "Отправлено"
+    },
+    "NeighborBasket.Texts.AppReturned": {
+      "en": "Came back",
+      "zh": "送回",
+      "text": "Вернулось"
+    },
+    "NeighborBasket.Texts.AppSaid": {
+      "en": "She thought",
+      "zh": "她的心声",
+      "text": "Её мысли"
+    },
+    "NeighborBasket.Texts.AppGained": {
+      "en": "{0} progress, {1} affinity",
+      "zh": "进度 {0}，好感 {1}",
+      "text": "прогресс {0}, расположение {1}"
+    },
+    "NeighborBasket.Texts.AppNothing": {
+      "en": "(empty)",
+      "zh": "（空）",
+      "text": "(пусто)"
+    },
+    "NeighborBasket.Texts.Dying": {
+      "en": "She is dying. Send her food now.",
+      "zh": "她快不行了，马上送食物给她。",
+      "text": "Она умирает. Срочно отправьте ей еду."
+    },
+    "NeighborBasket.Texts.CardCondition": {
+      "en": "Condition",
+      "zh": "状态",
+      "text": "Состояние"
+    },
+    "NeighborBasket.Texts.CardTier": {
+      "en": "Tier {0}",
+      "zh": "第 {0} 档",
+      "text": "Уровень {0}"
+    },
+    "NeighborBasket.Texts.Clause": {
+      "en": "{0}, {1}",
+      "zh": "{0}，{1}",
+      "text": "{0}, {1}"
+    },
+    "NeighborBasket.Texts.CardDrops": {
+      "en": "drops in {0} h",
+      "zh": "{0} 小时后下降",
+      "text": "упадёт через {0} ч"
+    },
+    "NeighborBasket.Texts.CardStruggleIn": {
+      "en": "struggles in {0} h",
+      "zh": "{0} 小时后陷入挣扎",
+      "text": "на грани через {0} ч"
+    },
+    "NeighborBasket.Texts.CardStruggling": {
+      "en": "Struggling, {0} h left",
+      "zh": "挣扎中，还剩约 {0} 小时",
+      "text": "На грани, осталось {0} ч"
+    },
+    "NeighborBasket.Texts.CardDying": {
+      "en": "Dying",
+      "zh": "濒死",
+      "text": "Умирает"
+    },
+    "NeighborBasket.Texts.CardSatiety": {
+      "en": "Satiety needed",
+      "zh": "所需饱腹",
+      "text": "Нужно сытости"
+    },
+    "NeighborBasket.Texts.CardSatietyValue": {
+      "en": "at least {0}, better from {1}",
+      "zh": "至少 {0}，{1} 以上恢复更好",
+      "text": "не меньше {0}, лучше от {1}"
+    },
+    "NeighborBasket.Texts.CardTrouble": {
+      "en": "Trouble",
+      "zh": "麻烦",
+      "text": "Беда"
+    },
+    "NeighborBasket.Texts.CardTroubleOf": {
+      "en": "Trouble: {0}",
+      "zh": "麻烦：{0}",
+      "text": "Беда: {0}"
+    },
+    "NeighborBasket.Texts.CardDue": {
+      "en": "due in {0} h",
+      "zh": "剩约 {0} 小时",
+      "text": "осталось {0} ч"
+    },
+    "NeighborBasket.Texts.CardStreakToday": {
+      "en": "{0} / {1} days, not sent today",
+      "zh": "{0} / {1} 天，今天还没送",
+      "text": "{0} / {1} дн., сегодня не отправлено"
+    },
+    "NeighborBasket.Texts.CardStreakSent": {
+      "en": "{0} / {1} days, sent today",
+      "zh": "{0} / {1} 天，今天已送",
+      "text": "{0} / {1} дн., сегодня отправлено"
+    },
+    "NeighborBasket.Texts.CardProgressValue": {
+      "en": "{0} / {1}, affinity {2} (good ending at {3})",
+      "zh": "{0} / {1}，好感 {2}（达到 {3} 为好结局）",
+      "text": "{0} / {1}, расположение {2} (хорошая концовка при {3})"
+    },
+    "NeighborBasket.Texts.CardFills.One": {
+      "en": "Fill adds {0} stack from storage, about +{1} progress.",
+      "zh": "装篮会从储物放入 {0} 组，约 +{1} 进度。",
+      "text": "«Заполнить» добавит из хранилищ {0} стопку, прогресс примерно +{1}."
+    },
+    "NeighborBasket.Texts.CardFills.Many": {
+      "en": "Fill adds {0} stacks from storage, about +{1} progress.",
+      "zh": "装篮会从储物放入 {0} 组，约 +{1} 进度。",
+      "text": "«Заполнить» добавит из хранилищ {0} стопок, прогресс примерно +{1}.",
+      "counts": {
+        "one": "«Заполнить» добавит из хранилищ {0} стопку, прогресс примерно +{1}.",
+        "few": "«Заполнить» добавит из хранилищ {0} стопки, прогресс примерно +{1}.",
+        "many": "«Заполнить» добавит из хранилищ {0} стопок, прогресс примерно +{1}.",
+        "other": "«Заполнить» добавит из хранилищ {0} стопки, прогресс примерно +{1}."
+      }
+    },
+    "NeighborBasket.Texts.CardFillsFood": {
+      "en": "Fill adds {0} food from storage.",
+      "zh": "装篮会从储物放入 {0} 组食物。",
+      "text": "«Заполнить» добавит еды из хранилищ: {0}."
+    },
+    "NeighborBasket.Texts.CardFillsNothing": {
+      "en": "Fill has nothing to add from storage.",
+      "zh": "装篮在储物里找不到可放的东西。",
+      "text": "В хранилищах нет ничего, что может добавить «Заполнить»."
+    },
+    "NeighborBasket.Texts.StationButton": {
+      "en": "Basket station",
+      "zh": "篮子工作台",
+      "text": "Экран корзины"
+    },
+    "NeighborBasket.Texts.GameScreen": {
+      "en": "Game screen",
+      "zh": "游戏界面",
+      "text": "Экран игры"
+    },
+    "NeighborBasket.Texts.TakeFrom": {
+      "en": "Take from",
+      "zh": "取自",
+      "text": "Откуда брать"
+    },
+    "NeighborBasket.Texts.TakeFromSub": {
+      "en": "your home storage and your bag",
+      "zh": "家中储物和背包",
+      "text": "домашние хранилища и сумка"
+    },
+    "NeighborBasket.Texts.AllStorage": {
+      "en": "All storage",
+      "zh": "全部储物",
+      "text": "Все хранилища"
+    },
+    "NeighborBasket.Texts.StorageGroup": {
+      "en": "Storage",
+      "zh": "储物",
+      "text": "Хранилище"
+    },
+    "NeighborBasket.Texts.OnYou": {
+      "en": "On you",
+      "zh": "随身",
+      "text": "При себе"
+    },
+    "NeighborBasket.Texts.YourBag": {
+      "en": "Bag",
+      "zh": "背包",
+      "text": "Сумка"
+    },
+    "NeighborBasket.Texts.SheWants": {
+      "en": "She wants",
+      "zh": "她想要",
+      "text": "Она хочет"
+    },
+    "NeighborBasket.Texts.Everything": {
+      "en": "Everything",
+      "zh": "全部",
+      "text": "Всё"
+    },
+    "NeighborBasket.Texts.Search": {
+      "en": "Search items",
+      "zh": "搜索物品",
+      "text": "Поиск предметов"
+    },
+    "NeighborBasket.Texts.WantedTag": {
+      "en": "WANTED",
+      "zh": "想要",
+      "text": "ХОЧЕТ"
+    },
+    "NeighborBasket.Texts.NothingHere": {
+      "en": "Nothing here.",
+      "zh": "这里没有东西。",
+      "text": "Здесь ничего нет."
+    },
+    "NeighborBasket.Texts.NothingWanted": {
+      "en": "Nothing here she wants. Try Everything.",
+      "zh": "这里没有她想要的，试试「全部」。",
+      "text": "Здесь нет того, что она хочет. Попробуйте «Всё»."
+    },
+    "NeighborBasket.Texts.AddHint": {
+      "en": "Click puts one in the basket. Shift-click puts the whole stack.",
+      "zh": "单击放入一件，按住 Shift 单击放入整组。",
+      "text": "Нажмите, чтобы положить в корзину одну штуку, или нажмите с Shift, чтобы положить всю стопку."
+    },
+    "NeighborBasket.Texts.BasketTitle": {
+      "en": "Basket",
+      "zh": "篮子",
+      "text": "Корзина"
+    },
+    "NeighborBasket.Texts.Cells": {
+      "en": "{0} / {1} cells",
+      "zh": "{0} / {1} 格",
+      "text": "Клетки: {0} / {1}"
+    },
+    "NeighborBasket.Texts.TakeHint": {
+      "en": "Click an item in the basket to take it back.",
+      "zh": "单击篮子里的物品可以取回。",
+      "text": "Нажмите на предмет в корзине, чтобы забрать его."
+    },
+    "NeighborBasket.Texts.WeightLabel": {
+      "en": "Weight",
+      "zh": "重量",
+      "text": "Вес"
+    },
+    "NeighborBasket.Texts.KgFree": {
+      "en": "{0} kg free",
+      "zh": "剩余 {0} 千克",
+      "text": "свободно {0} кг"
+    },
+    "NeighborBasket.Texts.IfSent": {
+      "en": "+{0} if sent now",
+      "zh": "现在送出 +{0}",
+      "text": "+{0}, если отправить сейчас"
+    },
+    "NeighborBasket.Texts.SendButton": {
+      "en": "Send basket",
+      "zh": "送出篮子",
+      "text": "Отправить корзину"
+    },
+    "NeighborBasket.Texts.NextDoor": {
+      "en": "Next door",
+      "zh": "隔壁",
+      "text": "У соседки"
+    },
+    "NeighborBasket.Texts.CannotTake": {
+      "en": "She can't take this.",
+      "zh": "她不收这个。",
+      "text": "Она не может это взять."
+    },
+    "NeighborBasket.Texts.AddFailed": {
+      "en": "{0} does not fit in the basket.",
+      "zh": "{0} 放不进篮子。",
+      "text": "Не помещается в корзину: {0}."
+    },
+    "NeighborBasket.Texts.TakeFailed": {
+      "en": "{0} could not be taken back.",
+      "zh": "{0} 无法取回。",
+      "text": "Не удалось забрать: {0}."
+    },
+    "NeighborBasket.about.Name": {
+      "en": "Neighbor Basket",
+      "zh": "邻居篮子",
+      "text": "Neighbor Basket"
+    },
+    "NeighborBasket.about.Description": {
+      "en": "Opens a basket station on the neighbour's gift basket, with all your home storage beside the basket and the progress each stack adds. A Fill button puts in just enough for a big jump in her condition, and by default never takes more than 30% of any one item you have. To bag and To storage empty the basket (To storage needs Storage Hub), and Break down takes her gifts apart into materials. Warnings come before she gets worse, and a Neighbor phone app tracks her and every send.",
+      "zh": "在邻居的篮子上打开篮子工作台，家中所有储物都在篮子旁边，每组物品显示能加多少进度。「装篮」按钮只放入足够让她状态大幅提升的物品，默认同一种物品最多拿走你拥有数量的 30%。「放进背包」和「放进储物」可以清空篮子（「放进储物」需要储物中心），「拆解」把她的回礼拆成材料。在她状态变差之前会提醒你，手机上的「邻居」应用记录她的情况和每次送出。",
+      "text": "Добавляет к подарочной корзине соседки экран корзины: рядом с ней видны все домашние хранилища и то, сколько прогресса даёт каждая стопка. Кнопка «Заполнить» кладёт ровно столько, чтобы состояние соседки заметно улучшилось, и по умолчанию берёт не больше 30% от вашего запаса каждого предмета. «В сумку» и «В хранилище» опустошают корзину (для «В хранилище» нужен Storage Hub), а «Разобрать» разбирает её подарки на материалы. Предупреждения приходят до того, как ей станет хуже, а приложение «Соседка» в телефоне следит за её состоянием и всеми отправками."
+    },
+    "NeighborBasket.config.Basket.FillButton": {
+      "en": "Shows a Fill button in the basket station. It puts in enough from your home storage to reach FillGoal: one of each kind she wants first (each kind earns a bonus), then more of what you have most of, only as many as it takes. With Stacking it can take part of a stack, and without it, whole stacks. Shift-click packs the basket as full as it goes for the most progress, within its grid and weight limit. Your bag is never touched. While she is dying it packs food only.",
+      "zh": "在篮子工作台显示「装篮」按钮。它从家中储物里放入刚好达到「FillGoal」的物品：先放她想要的每一类各一件（每一类都有额外奖励），再放你最多的东西，够了就停。装有堆叠模组时可以只拿一组中的几件，没有时按整组放。按住 Shift 单击会把篮子尽量装满，换取最多的进度，且不超过篮子的格子和承重。不会动你背包里的东西。她濒死时只装食物。",
+      "text": "Показывает кнопку «Заполнить» на экране корзины. Она кладёт из домашних хранилищ столько, чтобы достичь FillGoal: сначала по одному предмету каждого типа, который хочет соседка (за каждый тип даётся бонус), затем то, чего у вас больше всего, и только сколько нужно. Со Stacking можно взять часть стопки, без него только целые стопки. Нажатие с Shift набивает корзину до предела ради наибольшего прогресса, в рамках её клеток и ограничения веса. Вещи из сумки не берутся никогда. Пока соседка умирает, кладётся только еда."
+    },
+    "NeighborBasket.config.Basket.FillGoal": {
+      "en": "The progress Fill aims for in one basket. A basket worth 40 lifts her condition one step and 80 lifts it two, so 80 gets two steps for the fewest items. Fill never aims past what her current stage still needs. 0 makes Fill pack the basket full every time.",
+      "zh": "「装篮」每次争取的进度。一篮达到 40 进度能让她状态提升一档，80 提升两档，所以 80 能用最少的物品提升两档。不会超过她当前阶段还需要的进度。设为 0 则每次都把篮子装满。",
+      "text": "Сколько прогресса «Заполнить» старается набрать за одну корзину. Корзина на 40 поднимает состояние соседки на один уровень, на 80 на два, поэтому 80 даёт два уровня за наименьшее число предметов. «Заполнить» никогда не набирает больше, чем ещё нужно на её текущем этапе. При 0 корзина каждый раз набивается доверху."
+    },
+    "NeighborBasket.config.Basket.FillShare": {
+      "en": "The most of any one item Fill takes, in percent of how many you have at home (what is already in the basket counts). At 30, Fill takes at most 4 of 16 tomato seeds, and none of an item you have only 1 to 3 of. Shift-click Fill keeps to it too. While she is dying it does not apply, so Fill packs the food she needs. Clicking items yourself is never limited. 100 means no limit.",
+      "zh": "「装篮」对同一种物品最多拿走家中数量的百分之几（篮子里已有的也算）。设为 30 时，16 个番茄种子最多拿 4 个，只有 1 到 3 个的物品一个都不拿。按住 Shift 单击「装篮」也遵守此限制。她濒死时不受此限制，「装篮」会放入她需要的食物。自己单击放入物品不受限制。设为 100 表示不限制。",
+      "text": "Сколько штук одного предмета может взять «Заполнить», в процентах от того, что есть у вас дома (то, что уже в корзине, тоже считается). При 30 «Заполнить» возьмёт не больше 4 из 16 семян томата и не тронет предметы, которых у вас всего от 1 до 3. Нажатие с Shift тоже соблюдает это ограничение. Пока соседка умирает, оно не действует, и «Заполнить» кладёт нужную ей еду. Когда вы сами нажимаете на предметы, ограничения нет. 100 значит без ограничения."
+    },
+    "NeighborBasket.config.Basket.PutAwayButton": {
+      "en": "Shows a To storage button on the basket while it is home, which puts what the basket holds into your home storage the way Storage Hub puts the bag away. Needs Storage Hub. Without it the button does not show.",
+      "zh": "篮子在家时显示「放进储物」按钮，把篮子里的东西收进家中储物，方式和储物中心收纳背包相同。需要储物中心模组；没有安装时不显示此按钮。",
+      "text": "Показывает на корзине кнопку «В хранилище», пока корзина дома. Кнопка убирает всё из корзины в домашние хранилища, так же как Storage Hub разбирает сумку. Нужен Storage Hub. Без него кнопка не появится."
+    },
+    "NeighborBasket.config.Basket.CallBackButton": {
+      "en": "Shows a Call back button on the basket while it is away, which brings it home at once with whatever she sends back. Off by default, since it skips the basket's trip back and makes the game easier.",
+      "zh": "篮子不在家时显示「召回」按钮，按下后篮子立刻带着她的回礼回来。默认关闭，因为这会跳过篮子回来的等待时间，让游戏变简单。",
+      "text": "Показывает на корзине кнопку «Вернуть», пока корзина не дома. Кнопка сразу возвращает её со всем, что соседка отправляет в ответ. По умолчанию выключено, потому что это убирает ожидание корзины и упрощает игру."
+    },
+    "NeighborBasket.config.Basket.OnHud": {
+      "en": "Shows what the basket holds while it is home and not empty, as a line at the top left of the screen: on the Rescue panel during an aid event, under the other panels otherwise. Hover it to see every item. The Neighbor app on the phone shows the basket either way.",
+      "zh": "篮子在家且不是空的时，在屏幕左上角显示一行篮子里的东西：救助事件进行中时显示在救助面板上，其他时候显示在其他面板下方。鼠标悬停可查看全部物品。手机上的邻居应用无论如何都会显示篮子。",
+      "text": "Показывает содержимое корзины строкой в левом верхнем углу экрана, пока корзина дома и не пуста: во время события помощи на панели «Спасение», в остальное время под другими панелями. Наведите курсор, чтобы увидеть все предметы. Приложение «Соседка» в телефоне показывает корзину в любом случае."
+    },
+    "NeighborBasket.config.Interface.UiScale": {
+      "en": "How big Neighbor Basket's windows, panels and messages are, in percent, from 75 to 200. Set it to 0 to use the UiScale setting from Exiled's Toolkit instead.",
+      "zh": "Neighbor Basket 的窗口、面板和提示的大小（百分比），范围 75 到 200。设为 0 时改用 Exiled's Toolkit 的 UiScale 设置。",
+      "text": "Размер окон, панелей и сообщений Neighbor Basket в процентах, от 75 до 200. При 0 используется настройка UiScale из Exiled's Toolkit."
+    },
+    "NeighborBasket.config.Phone.App": {
+      "en": "Adds a Neighbor app to the phone. It shows her affinity and how much the good ending needs, her progress, send streak and struggles left, and a log by day of what you sent, what came back, what each send gained, and her thoughts. The log is kept per save in BepInEx/config/com.dev.survivallog.neighborbasket.gifts.",
+      "zh": "在手机上添加「邻居」应用：显示她的好感和好结局所需的好感、进度、连续赠送、剩余挣扎次数，以及按天记录的送出物品、送回物品、每次送出获得的进度和她的心声。记录按存档保存在 BepInEx/config/com.dev.survivallog.neighborbasket.gifts。",
+      "text": "Добавляет в телефон приложение «Соседка». В нём видно её расположение и сколько его нужно для хорошей концовки, прогресс, серия отправок и сколько осталось шансов выжить, а также журнал по дням: что вы отправили, что вернулось, что дала каждая отправка и мысли соседки. Журнал ведётся отдельно для каждого сохранения в BepInEx/config/com.dev.survivallog.neighborbasket.gifts."
+    },
+    "NeighborBasket.config.Warnings.Enabled": {
+      "en": "Shows a warning before her condition drops a step, before her trouble runs out of time, and while she is struggling or dying. Each warning shows once.",
+      "zh": "在她的状态下降一档之前、她遇到的麻烦快要超时之前，以及她挣扎或濒死时显示提醒。每条提醒只显示一次。",
+      "text": "Показывает предупреждение до того, как состояние соседки упадёт на уровень, до того, как истечёт время помочь ей с бедой, и пока она на грани или умирает. Каждое предупреждение появляется один раз."
+    },
+    "NeighborBasket.config.Warnings.Streak": {
+      "en": "Warns late in the day when the basket has not gone out yet and sending it today would keep the send streak going.",
+      "zh": "当天快结束而篮子还没送出、今天送出就能保住连续赠送时提醒。",
+      "text": "Предупреждает в конце дня, если корзина ещё не отправлена, а отправка сегодня продолжит серию."
+    },
+    "NeighborBasket.config.Warnings.HudAlert": {
+      "en": "Shows the most urgent warning as a line under Relief Progress on the game's Rescue panel, with the hours left, red when her life is at stake. Hover it to see every warning. The line stays up until the warning no longer applies.",
+      "zh": "在游戏救助面板的救助进度下方显示一行最紧急的提醒和剩余小时数，危及她性命时为红色。鼠标悬停可查看全部提醒。这一行会一直显示，直到提醒不再适用。",
+      "text": "Показывает самое срочное предупреждение строкой под прогрессом помощи на игровой панели «Спасение», с оставшимися часами. Если жизнь соседки в опасности, строка красная. Наведите курсор, чтобы увидеть все предупреждения. Строка остаётся, пока предупреждение актуально."
+    },
+    "NeighborBasket.config.Warnings.WarnHours": {
+      "en": "How many game hours ahead the warnings come.",
+      "zh": "提前多少游戏小时显示提醒。",
+      "text": "За сколько игровых часов появляются предупреждения."
+    }
+  }
+}
