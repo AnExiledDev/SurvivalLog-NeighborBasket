@@ -9,7 +9,7 @@
 - There is a close button at the top right.
 - The phone app and the basket line on the screen match the new look.
 - Needs Exiled's Toolkit 0.51.0 or newer.
-- Made for Survival Log 1.2.25264.
+- Made for Survival Log 1.3.25706.
 
 ## 0.8.15
 
