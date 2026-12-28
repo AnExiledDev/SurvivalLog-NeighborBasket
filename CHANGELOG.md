@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.15
+
+- Made for Survival Log 1.2.25264.
+- Fixed: with AetherStorage installed, the basket station could fail to open, and you got the game's basket screen.
+- AetherStorage swaps the game's bag and trade screens for its own copies and changes their file names. It shouldn't do that. Mods often find a screen by its file name, so renaming it can break any mod that works with that screen. The rename wasn't needed either, because AetherStorage's copy of the shop screen keeps its name. Neighbor Basket now finds these screens even when they have been renamed, as long as you have Exiled's Toolkit 0.50.2 or later.
+
 ## 0.8.14
 
 - Now in Korean, Japanese, Russian and French too. These are machine translations. They need Exiled's Toolkit 0.47.0 or later.

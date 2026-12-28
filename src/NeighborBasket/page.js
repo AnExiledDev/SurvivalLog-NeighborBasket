@@ -1008,6 +1008,12 @@
     return style.display !== 'none' && style.visibility !== 'hidden';
   }
 
+  // The address of the page in frame. The Toolkit (0.50.2 and newer) knows the inventory page when another mod has
+  // renamed its file.
+  function addressOf(frame) {
+    return etk && etk.pageAddress ? etk.pageAddress(frame) : frame.src || '';
+  }
+
   // The game can keep an old inventory page hidden next to a new one; only a shown page with the basket open counts,
   // and the station in any other is hidden.
   function patchBasket() {
@@ -1016,7 +1022,7 @@
     var activeState = null;
 
     for (var i = 0; i < frames.length; i++) {
-      if (!/BackpackUI\.html/.test(frames[i].src || '')) continue;
+      if (!/BackpackUI\.html/.test(addressOf(frames[i]))) continue;
 
       var doc = null;
 

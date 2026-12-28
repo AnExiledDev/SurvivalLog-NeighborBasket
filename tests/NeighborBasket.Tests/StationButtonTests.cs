@@ -35,6 +35,15 @@ public class StationButtonTests
         Assert.True(_engine.Evaluate("entry[1].fit === stationIn(frame).querySelector('.nbs-fit')").AsBoolean());
     }
 
+    // AetherStorage loads its own copy of the inventory page as Backpack.html, into the game's frame.
+    [Fact]
+    public void The_station_opens_on_an_inventory_page_whose_file_another_mod_renamed()
+    {
+        _engine.Execute("frame.style.display = 'none'; BACKPACK_URL = 'file:///mods/cache/Backpack.html'; var renamed = openBasket(); renamed.id = 'Backpack'; tick(); window.__slneighborbasket.station(" + Answer + "); tick();");
+
+        Assert.Equal("flex", _engine.Evaluate("String((stationIn(renamed) || { style: {} }).style.display)").AsString());
+    }
+
     // Game screen hides the station and shows the game's basket screen. The player still needs a way back.
     [Fact]
     public void The_button_on_the_game_screen_brings_the_station_back()
