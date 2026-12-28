@@ -27,6 +27,7 @@ public class StationUiSizeTests
         _engine.Execute(Resource("NeighborBasket.Tests.PhoneFake.js"));
         _engine.Execute(Resource("ExiledToolkit.api.js"));
         if (withUiScript) _engine.Execute(FakeUi);
+        _engine.Execute(Resource("ExiledToolkit.look.js"));
         _engine.Execute(Resource("NeighborBasket.page.js"));
     }
 
@@ -86,7 +87,7 @@ public class StationUiSizeTests
         Load(withUiScript: true);
         OpenStation(Station.Replace("gridRows: 3", "gridRows: 5"));
 
-        Assert.Equal("calc(826px + 6vh)", Text("stationIn(frame).querySelector('.nbs-fit').style.height"));
+        Assert.Equal("calc(906px + 6vh)", Text("stationIn(frame).querySelector('.nbs-fit').style.height"));
     }
 
     // A basket made much bigger (by a mod that resizes storage) would shrink the whole station to nothing, so past six
@@ -97,14 +98,14 @@ public class StationUiSizeTests
         Load(withUiScript: true);
         OpenStation(Station.Replace("gridRows: 3", "gridRows: 30"));
 
-        Assert.Equal("calc(900px + 6vh)", Text("stationIn(frame).querySelector('.nbs-fit').style.height"));
+        Assert.Equal("calc(980px + 6vh)", Text("stationIn(frame).querySelector('.nbs-fit').style.height"));
         Assert.Equal("nbs-bscroll", Text("stationIn(frame).querySelector('.nbs-basket').parentNode.className"));
         Assert.Equal("150px", Text("stationIn(frame).querySelector('.nbs-bscroll').style.minHeight"));
-        Assert.True(Is("frame.contentDocument.getElementById('slnb-style').textContent.indexOf('.nbs-bscroll{flex:0 1 auto;overflow:auto') >= 0"));
+        Assert.True(Is("frame.contentDocument.getElementById('slnb-style').textContent.indexOf('.nbs-bscroll{flex:0 1 auto;margin:0 auto;max-width:100%;overflow:auto}') >= 0"));
     }
 
     // The pane keeps its width for the game's basket and grows with a wider one, but never past the room the
-    // take-from list and her status need; a grid wider than that scrolls sideways. Up to ten columns the station
+    // take-from lists need; a grid wider than that scrolls sideways. Up to ten columns the station
     // makes room for the wider pane (a smaller UI size on a small screen); past that the grid scrolls.
     [Fact]
     public void A_wider_basket_widens_its_pane_up_to_the_room_left()
@@ -117,7 +118,7 @@ public class StationUiSizeTests
         Run("window.__slneighborbasket.station(" + Station.Replace("cols: 5", "cols: 10") + ");");
         Assert.Equal("776px", Text("stationIn(frame).querySelector('.nbs-basketpane').style.flexBasis"));
         Assert.Equal("calc(1688px + 4vw)", Text("stationIn(frame).querySelector('.nbs-fit').style.width"));
-        Assert.True(Is("frame.contentDocument.getElementById('slnb-style').textContent.indexOf('.nbs-basketpane{flex:0 0 440px;min-width:440px;max-width:calc(100% - 912px)}') >= 0"));
+        Assert.True(Is("frame.contentDocument.getElementById('slnb-style').textContent.indexOf('.nbs-main{min-width:440px}') >= 0"));
 
         Run("window.__slneighborbasket.station(" + Station.Replace("cols: 5", "cols: 30") + ");");
         Assert.Equal("2256px", Text("stationIn(frame).querySelector('.nbs-basketpane').style.flexBasis"));

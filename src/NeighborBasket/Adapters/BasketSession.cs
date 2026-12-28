@@ -730,7 +730,7 @@ internal sealed class BasketSession
 
         var plan = ShowFill && !screen.Wish.IsAway ? Plan(screen, stock) : null;
 
-        return StationView.Json(stock.Station, screen.Wish, line?.Need, line?.Tracker, troubleName, plan, WarnHours, isChinese);
+        return StationView.Json(stock.Station, screen.Wish, line?.Need, line?.Tracker, troubleName, plan, WarnHours, isChinese, screen.Names);
     }
 
     /// <summary>The least satiety that pulls her through, while she struggles; null otherwise or when it cannot be read.</summary>

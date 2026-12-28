@@ -24,6 +24,7 @@
   <ItemGroup>
     <EmbeddedResource Include="..\..\src\NeighborBasket\page.js" LogicalName="NeighborBasket.page.js" Link="page.js" />
     <EmbeddedResource Include="$(ToolkitSrc)\api.js" LogicalName="ExiledToolkit.api.js" Link="Toolkit\api.js" />
+    <EmbeddedResource Include="$(ToolkitSrc)\look.js" LogicalName="ExiledToolkit.look.js" Link="Toolkit\look.js" />
     <EmbeddedResource Include="PhoneFake.js" LogicalName="NeighborBasket.Tests.PhoneFake.js" />
   </ItemGroup>
 

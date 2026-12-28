@@ -584,6 +584,16 @@
       "zh": "{0} 无法取回。",
       "text": "{0}を取り出せませんでした。"
     },
+    "NeighborBasket.Texts.YouHave": {
+      "en": "You have {0}",
+      "zh": "你有 {0} 个",
+      "text": "所持数：{0}"
+    },
+    "NeighborBasket.Texts.YouHaveNone": {
+      "en": "You have none",
+      "zh": "你没有",
+      "text": "持っていません"
+    },
     "NeighborBasket.about.Name": {
       "en": "Neighbor Basket",
       "zh": "邻居篮子",

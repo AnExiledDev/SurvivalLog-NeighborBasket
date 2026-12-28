@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.9.0
+
+- The basket station has a new look that matches Cooking Hub, Crafting Hub and Storage Hub. Her condition and deadlines are along the top, your storages are on the left, the items are in the middle, and the basket is on the right.
+- Each thing she wants now says how many you have, so you can see what you're missing. Click one to see only that kind, from every storage and your bag. Click it again to go back.
+- Storages show their picture and how many stacks in them she wants.
+- While she is dying, a bar shows how much satiety the basket gives and how much she needs.
+- There is a close button at the top right.
+- The phone app and the basket line on the screen match the new look.
+- Needs Exiled's Toolkit 0.51.0 or newer.
+- Made for Survival Log 1.2.25264.
+
 ## 0.8.15
 
 - Made for Survival Log 1.2.25264.

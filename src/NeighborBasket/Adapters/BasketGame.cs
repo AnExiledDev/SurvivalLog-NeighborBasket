@@ -641,7 +641,7 @@ internal sealed class BasketGame
     {
         if (_places.TryGetValue(id, out var known)) return known;
 
-        var place = new Place(id, configId < 0 ? "" : FurnitureName(config, id, configId));
+        var place = new Place(id, configId < 0 ? "" : FurnitureName(config, id, configId), configId < 0 ? "" : config.Get_Config_Furniture(configId)?.ICON ?? "");
 
         _places[id] = place;
 

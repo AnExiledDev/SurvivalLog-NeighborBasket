@@ -13,11 +13,11 @@ public class StationViewTests
         new(id, 7, (int)id, name, "../../Res/i.png", category, value, 1, 2, 1, 1, isForbidden, x, y);
 
     [Fact]
-    public void She_wants_her_trouble_and_her_named_wishes_and_nothing_while_dying()
+    public void She_wants_her_trouble_and_her_named_wishes_and_only_food_while_dying()
     {
         Assert.Equal(new[] { Tools, Medicine }, StationView.Wanted(new BasketWish(true, false, false, false, new[] { Tools }, Medicine)).OrderBy(c => c));
         Assert.Equal(new[] { Medicine }, StationView.Wanted(new BasketWish(true, true, false, false, new[] { Tools }, Medicine)));
-        Assert.Empty(StationView.Wanted(new BasketWish(true, false, false, true, new[] { Tools }, Medicine)));
+        Assert.Equal(new[] { FillPlan.FoodCategory }, StationView.Wanted(new BasketWish(true, false, false, true, new[] { Tools }, Medicine)));
         Assert.Empty(StationView.Wanted(BasketWish.None));
     }
 
@@ -60,7 +60,7 @@ public class StationViewTests
         Assert.Contains("\"picks\":[{\"id\":11,\"x\":3,\"y\":0,\"q\":1}]", json);
         Assert.Contains("\"id\":10,", json);
         Assert.Contains("\"wanted\":true,\"no\":false,\"x\":2,\"y\":1}", json);
-        Assert.Contains("\"id\":12,\"owner\":7,\"cfg\":12,\"n\":\"x\",\"ic\":\"../../Res/i.png\",\"q\":1,\"kg\":2,\"w\":1,\"h\":1,\"wanted\":false", json);
+        Assert.Contains("\"id\":12,\"owner\":7,\"cfg\":12,\"c\":6,\"n\":\"x\",\"ic\":\"../../Res/i.png\",\"q\":1,\"kg\":2,\"w\":1,\"h\":1,\"wanted\":false", json);
         // A source stack carries its cell too: the page keeps a row by where the stack sits, because taking one unit
         // with Stacking leaves the rest on that cell under a new id.
         Assert.Matches("\"id\":12,[^}]*\"x\":4,\"y\":2}", json);
@@ -84,6 +84,27 @@ public class StationViewTests
         Assert.Contains("\"no\":true,\"x\":0,\"y\":0}", json);
         Assert.Equal("1.5", StationView.Gain(1.46));
         Assert.Equal("15", StationView.Gain(15.4));
+    }
+
+    // Her trouble comes first, and a category the game gave no name for shows its number.
+    [Fact]
+    public void Her_wishes_go_to_the_page_with_their_names_and_the_one_that_is_her_trouble()
+    {
+        var data = new StationData(5, 3, 0, 0, new StationItem[0], new[] { Item(1, Tools, 5) }, new[] { new Place(7, "Chest", "../../Res/chest.png") }, 7);
+        var names = new Dictionary<int, string> { [Tools] = "Tools", [Medicine] = "Medicine" };
+        var json = StationView.Json(data, new BasketWish(true, false, false, false, new[] { Tools, Cloth }, Medicine), null, null, null, null, 12, false, names);
+
+        Assert.Contains("\"wishes\":[{\"c\":9,\"n\":\"Medicine\",\"trouble\":true},{\"c\":4,\"n\":\"Tools\",\"trouble\":false},{\"c\":6,\"n\":\"6\",\"trouble\":false}]", json);
+        Assert.Contains("\"places\":[{\"id\":7,\"name\":\"Chest\",\"ic\":\"../../Res/chest.png\"}]", json);
+    }
+
+    [Fact]
+    public void While_she_is_dying_food_is_her_only_wish()
+    {
+        var data = new StationData(5, 3, 0, 0, new StationItem[0], new StationItem[0], new Place[0], 7);
+        var json = StationView.Json(data, new BasketWish(true, false, false, true, new[] { Tools }, Medicine), null, null, null, null, 12, false);
+
+        Assert.Contains("\"wishes\":[{\"c\":" + FillPlan.FoodCategory + ",\"n\":\"food\",\"trouble\":false}]", json);
     }
 
     [Fact]

@@ -16,6 +16,7 @@ public class PhoneAppTests
     {
         _engine.Execute(Resource("NeighborBasket.Tests.PhoneFake.js"));
         _engine.Execute(Resource("ExiledToolkit.api.js"));
+        _engine.Execute(Resource("ExiledToolkit.look.js"));
         _engine.Execute(Resource("NeighborBasket.page.js"));
     }
 

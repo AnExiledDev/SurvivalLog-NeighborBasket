@@ -1,10 +1,9 @@
 // Neighbor Basket's web half. Runs in Root.html, the document every game page iframe sits in. While the neighbor's
 // basket is open it lays the basket station over the inventory page: every storage at home and the bag on the left,
-// the basket's grid with her wishes, weight and progress in the middle, her status on the right, with the Fill, Put
-// away, Call back and Send buttons. A "Game screen" button hides it until the basket is opened again. It also adds the
-// Neighbor app to the phone, and an alert line on the game's Rescue panel. Talks to the plugin through
-// "slmod|neighborbasket|<verb>" messages sent with Exiled's Toolkit's page API (window.ExiledToolkit) and is driven by
-// window.__slneighborbasket.
+// the items at hand in the middle, and on the right the basket with her wishes, weight, progress and buttons. A "Game
+// screen" button hides it until the basket is opened again. It also adds the Neighbor app to the phone, and an alert
+// line to the game's Rescue panel. Talks to the plugin through "slmod|neighborbasket|<verb>" messages sent with
+// Exiled's Toolkit's page API (window.ExiledToolkit) and is driven by window.__slneighborbasket.
 (function () {
   if (window.__slneighborbasket) return;
 
@@ -13,7 +12,7 @@
   var STATION_ID = 'slnb-station';
   var OPEN_ID = 'slnb-station-open';
   var STATION_STYLE_ID = 'slnb-style';
-  // The name the station is handed to the Toolkit's UI size with, the one Neighbor Basket's own UiScale setting uses.
+  // The name the station is handed to the Toolkit's UI size with, the one the UiScale setting uses.
   var UI_SIZE_NAME = 'NeighborBasket';
   var STATION_REFRESH_MS = 1000;
   var FIRST_ASK_MS = 300;
@@ -27,13 +26,15 @@
   var PITCH = 74;
   // At a bigger UI size the station is shrunk until a box this big still fits the screen, so its panes never squeeze
   // together: the three panes side by side with the take-from list at its narrowest comfortable width, and the basket
-  // pane's height besides its grid, which the grid's rows add to. Both are in the station's own px; the box's style
+  // pane's height besides its grid, which the grid's rows add to. Both are in the station's px; the box's style
   // adds the station's padding.
   var FIT_WIDTH = 1352;
-  var BASKET_EXTRA = 460;
+  var BASKET_EXTRA = 540;
   // The basket pane's narrowest width, and what it adds to its grid's width (its padding and a scrollbar).
   var BASKET_WIDTH = 440;
   var BASKET_PAD = 40;
+  // The item list's narrowest width.
+  var LIST_WIDTH = 440;
   // A basket taller or wider than this scrolls in its pane instead of making the whole station smaller.
   var FIT_ROWS = 6;
   var FIT_COLS = 10;
@@ -48,8 +49,8 @@
   var PHONE_FIRST = 30;
   var PHONE_CHUNK = 40;
   // The station's list rows drawn with the rest of the station, then per frame after that.
-  var LIST_FIRST = 40;
-  var LIST_CHUNK = 60;
+  var LIST_FIRST = 48;
+  var LIST_CHUNK = 48;
   var PHONE_PAGE = /PhoneSMS\.html/;
   var CHASE_FRAMES = 120;
   var SVG_NS = 'http://www.w3.org/2000/svg';
@@ -63,8 +64,8 @@
   // station shows a move the plugin has not answered yet. version counts what changed the drawing.
   var station = {
     data: null, labels: null, byId: {}, names: {}, state: null, isOpen: false, doc: null, askAt: 0, isOff: false, isDead: false, isGuess: false,
-    sel: 'all', filt: '', query: '', order: null, orderSet: {}, orderKey: '', seen: {}, version: 0, filling: 0, waitSince: 0, hovered: null,
-    listKey: null, listShown: LIST_FIRST, listRows: [], listToken: 0
+    sel: 'all', kind: '', filt: '', query: '', order: null, orderSet: {}, orderKey: '', seen: {}, version: 0, filling: 0, waitSince: 0, hovered: null,
+    listKey: null, listShown: LIST_FIRST, listCount: 0, tip: ''
   };
   // The Toolkit's page API (window.ExiledToolkit). The game can run its script after this one, so this stays null
   // until it has; the station, phone and HUD checks and the messages to the plugin start then.
@@ -76,98 +77,90 @@
   var isTyping = false;
   var hasReportedState = false;
 
-  // Every class is prefixed so the inventory page's own rules (it has its own .cell, .row and .btn) never reach in.
+  // Every class is prefixed so the rules of the inventory page (it has a .cell, .row and .btn too) never reach in.
   var STATION_STYLE = [
-    '#' + STATION_ID + '{position:fixed;left:0;top:0;right:0;bottom:0;z-index:900;display:none;box-sizing:border-box;padding:3vh 2vw;gap:16px;justify-content:center;align-items:stretch;background:radial-gradient(ellipse at 70% 30%,rgba(120,90,50,.25),transparent 60%),linear-gradient(180deg,rgba(44,38,32,.97),rgba(26,23,20,.98));font-family:"Microsoft YaHei","PingFang SC",sans-serif;color:#f0e8d8;font-size:13px}',
-    '#' + STATION_ID + ' *{box-sizing:border-box}',
-    '.nbs-pane{position:relative;display:flex;flex-direction:column;min-height:0;padding:14px 16px 12px;border-radius:4px;background:radial-gradient(ellipse at 15% 0%,rgba(150,100,40,.28),transparent 55%),linear-gradient(180deg,#3a3129 0%,#2b241d 55%,#241e18 100%);border:1px solid rgba(220,188,120,.28);box-shadow:0 12px 40px rgba(0,0,0,.6)}',
-    '.nbs-pane::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent 10%,#FFC83A 50%,transparent 90%);opacity:.6}',
-    '.nbs-source{flex:1 1 760px;max-width:820px;min-width:0}',
-    '.nbs-basketpane{flex:0 0 ' + BASKET_WIDTH + 'px;min-width:' + BASKET_WIDTH + 'px;max-width:calc(100% - ' + (FIT_WIDTH - BASKET_WIDTH) + 'px)}',
-    '.nbs-side{flex:0 0 280px;display:flex;flex-direction:column;gap:12px;min-height:0}',
-    '.nbs-head{display:flex;align-items:center;margin-bottom:10px;min-height:26px}',
-    '.nbs-title{display:flex;align-items:center;font-size:15px;font-weight:700;color:#fff;letter-spacing:3px;text-transform:uppercase;white-space:nowrap}',
-    '.nbs-title::before{content:"";width:3px;height:15px;margin-right:9px;background:#FFC83A;box-shadow:0 0 8px rgba(255,200,58,.35)}',
-    '.nbs-sub{margin-left:10px;font-size:12px;color:#a89a82;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-    '.nbs-split{display:flex;gap:14px;flex:1;min-height:0}',
-    '.nbs-places{width:190px;flex:none;display:flex;flex-direction:column;gap:3px;overflow-y:auto}',
-    '.nbs-place{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:4px;cursor:pointer;font-size:13px;color:#cbbfa8;background:rgba(70,58,44,.35);border:1px solid rgba(220,188,120,.08)}',
-    '.nbs-place:hover{color:#fff;border-color:rgba(220,188,120,.3)}',
-    '.nbs-place.is-on{color:#FFC83A;background:rgba(255,200,58,.13);border-color:rgba(255,200,58,.55)}',
-    '.nbs-place .nbs-pname{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-    '.nbs-cnt{margin-left:auto;font-size:11.5px;color:#7a6e5a}',
-    '.nbs-dot{width:7px;height:7px;border-radius:50%;background:transparent;flex:none}',
-    '.nbs-dot.is-w{background:#FFC83A;box-shadow:0 0 6px rgba(255,200,58,.6)}',
-    '.nbs-sep{margin:8px 2px 3px;font-size:10.5px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#7a6e5a}',
-    '.nbs-col{flex:1;display:flex;flex-direction:column;min-height:0;min-width:0}',
-    '.nbs-search{position:relative}',
-    '.nbs-search input{width:100%;height:32px;padding:0 10px 0 30px;background:rgba(20,14,8,.6);border:1px solid rgba(220,188,120,.2);border-radius:4px;color:#f0e8d8;font:inherit;font-size:13px;outline:none}',
-    '.nbs-search input:focus{border-color:rgba(255,200,58,.7)}',
-    '.nbs-search span{position:absolute;left:10px;top:7px;color:#7a6e5a;font-size:13px}',
-    '.nbs-scope{display:flex;margin-top:8px;border:1px solid rgba(220,188,120,.2);border-radius:4px;overflow:hidden;background:rgba(20,14,8,.5)}',
-    '.nbs-scope button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:5px 8px;font:inherit;font-size:12.5px;border:none;background:none;color:#cbbfa8;cursor:pointer}',
-    '.nbs-scope button+button{border-left:1px solid rgba(220,188,120,.2)}',
-    '.nbs-scope button.is-on{color:#FFC83A;background:rgba(255,200,58,.13)}',
-    '.nbs-scope b{min-width:16px;padding:0 5px;border-radius:7px;font-size:11px;background:rgba(255,240,210,.1);color:#cbbfa8}',
-    '.nbs-scope button.is-on b{background:#FFC83A;color:#2a1f10}',
-    '.nbs-list{flex:1;margin-top:8px;overflow-y:auto;padding-right:4px}',
-    '.nbs-list::-webkit-scrollbar,.nbs-places::-webkit-scrollbar,.nbs-bscroll::-webkit-scrollbar{width:5px;height:5px}',
-    '.nbs-list::-webkit-scrollbar-thumb,.nbs-places::-webkit-scrollbar-thumb,.nbs-bscroll::-webkit-scrollbar-thumb{background:rgba(255,200,58,.3);border-radius:3px}',
-    '.nbs-bscroll::-webkit-scrollbar-corner{background:transparent}',
-    '.nbs-row{display:flex;align-items:center;gap:9px;margin-top:4px;padding:3px 8px 3px 4px;cursor:pointer;border-radius:4px;background:rgba(70,58,44,.55);border:1px solid rgba(220,188,120,.11);font-size:12.5px}',
-    '.nbs-row:hover{border-color:rgba(255,200,58,.6)}',
-    '.nbs-row img{width:34px;height:34px;object-fit:contain;flex:none}',
-    '.nbs-nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-    '.nbs-meta{color:#a89a82;font-size:11.5px;white-space:nowrap}',
-    '.nbs-gain{font-size:11px;font-weight:700;color:#b5e09a;white-space:nowrap}',
-    '.nbs-tag{font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:3px;background:rgba(255,200,58,.15);color:#FFC83A}',
-    '.nbs-row.is-no{opacity:.4;cursor:not-allowed}',
-    '.nbs-where{color:#7a6e5a;font-size:11px;white-space:nowrap;max-width:120px;overflow:hidden;text-overflow:ellipsis}',
-    '.nbs-hint{font-size:11.5px;color:#7a6e5a;margin-top:6px}',
-    '.nbs-bscroll{flex:0 1 auto;overflow:auto;margin:4px 0 2px}',
-    '.nbs-basket{position:relative;margin:0 auto}',
-    '.nbs-cell{position:absolute;width:' + CELL + 'px;height:' + CELL + 'px;border-radius:3px;background:rgba(20,14,8,.3);border:1px solid rgba(220,188,120,.14)}',
-    '.nbs-cell img{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);object-fit:contain}',
-    '.nbs-cell .nbs-q{position:absolute;right:3px;bottom:1px;font-size:11px;font-weight:700;color:#fff;text-shadow:0 0 3px #000}',
-    '.nbs-cell.is-item{z-index:1;background:rgba(40,30,18,.9);cursor:pointer}',
-    '.nbs-cell.is-item:hover{border-color:#FFC83A}',
-    '.nbs-cell.is-w{border-color:rgba(255,200,58,.75);box-shadow:inset 0 0 10px rgba(255,200,58,.18)}',
-    '.nbs-cell.is-w::after{content:"";position:absolute;top:3px;left:3px;width:6px;height:6px;border-radius:50%;background:#FFC83A;box-shadow:0 0 5px #FFC83A}',
-    '.nbs-cell.is-ghost{z-index:1;border:1px dashed rgba(140,197,106,.7);background:rgba(140,197,106,.07)}',
-    '.nbs-cell.is-ghost img{opacity:.4}',
-    '.nbs-cell.is-landing{z-index:1;background:rgba(40,30,18,.9);border-color:rgba(140,197,106,.8)}',
-    '.nbs-chips{display:flex;flex-wrap:wrap;gap:6px}',
-    '.nbs-chip{display:flex;align-items:center;gap:5px;padding:3px 9px;border-radius:12px;font-size:12px;border:1px solid rgba(220,188,120,.25);color:#cbbfa8}',
-    '.nbs-chip.is-hit{border-color:#8cc56a;color:#8cc56a;background:rgba(140,197,106,.1)}',
-    '.nbs-chip.is-miss{border-color:rgba(255,200,58,.6);color:#FFC83A}',
-    '.nbs-lbl{font-size:10.5px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#7a6e5a;margin:12px 0 6px}',
-    '.nbs-meter{height:8px;border-radius:4px;background:rgba(20,14,8,.7);border:1px solid rgba(220,188,120,.15);overflow:hidden;display:flex}',
-    '.nbs-meter i{display:block;height:100%;background:#FFC83A}',
-    '.nbs-meter i.is-gain{background:repeating-linear-gradient(45deg,#8cc56a 0 4px,#6fa452 4px 8px)}',
-    '.nbs-mline{display:flex;justify-content:space-between;font-size:12px;color:#a89a82;margin-top:4px}',
-    '.nbs-mline b{color:#f0e8d8;font-weight:400}',
-    '.nbs-g{color:#8cc56a}',
-    '.nbs-plan{margin-top:8px;padding:7px 9px;border-radius:4px;background:rgba(20,14,8,.5);border:1px dashed rgba(220,188,120,.25);font-size:12px;color:#cbbfa8;line-height:1.5}',
-    '.nbs-plan:empty{display:none}',
-    '.nbs-btns{display:flex;gap:8px;margin-top:8px}',
-    '.nbs-btns:empty{display:none}',
-    '.nbs-btn{flex:1;height:36px;border-radius:4px;border:1px solid rgba(255,200,58,.55);background:rgba(255,200,58,.1);color:#FFC83A;font:inherit;font-size:13px;font-weight:700;cursor:pointer}',
-    '.nbs-btn:hover{background:rgba(255,200,58,.22)}',
-    '.nbs-btn.is-main{background:#FFC83A;color:#2a1f10}',
-    '.nbs-btn.is-main:hover{background:#ffd664}',
-    '.nbs-btn.is-quiet{border-color:rgba(220,188,120,.2);background:none;color:#cbbfa8;font-weight:400}',
-    '.nbs-btn[disabled]{opacity:.35;cursor:default}',
-    '.nbs-row.is-gone{opacity:.3;pointer-events:none}',
-    '.nbs-stat{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid rgba(220,188,120,.09);font-size:12.5px}',
-    '.nbs-stat span:first-child{color:#a89a82}',
-    '.nbs-stat span:last-child{text-align:right}',
-    '.nbs-stat .is-warn{color:#FFC83A}',
-    '.nbs-stat .is-bad{color:#e07a5f}',
-    '.nbs-tip{position:fixed;z-index:950;pointer-events:none;padding:8px 10px;border-radius:4px;background:#241e18;border:1px solid rgba(220,188,120,.35);font-size:12px;box-shadow:0 6px 20px rgba(0,0,0,.6);max-width:260px;display:none}',
-    '.nbs-tip b{color:#fff;display:block;margin-bottom:3px}',
-    '.nbs-tip span{color:#a89a82}',
-    '.nbs-fit{position:absolute;left:0;top:0;width:calc(' + FIT_WIDTH + 'px + 4vw);height:calc(' + fitHeight(3) + 'px + 6vh);visibility:hidden;pointer-events:none}',
-    '#' + OPEN_ID + '{position:fixed;right:24px;top:18px;z-index:900;display:none;height:34px;padding:0 14px;border-radius:4px;border:1px solid rgba(255,200,58,.55);background:rgba(36,30,24,.92);color:#FFC83A;font-family:"Microsoft YaHei","PingFang SC",sans-serif;font-size:13px;font-weight:700;cursor:pointer}'
+    '#' + STATION_ID + '{position:fixed;inset:0;z-index:900;display:none;box-sizing:border-box;padding:3vh 2vw;align-items:center;justify-content:center;background:#0c0a08f2}',
+    '#' + STATION_ID + ' .nbs-fit{position:absolute;left:0;top:0;visibility:hidden;pointer-events:none}',
+    '.nbs-win{width:100%;height:100%;max-height:940px}',
+    '.nbs-stats{display:flex;flex-wrap:wrap;flex:none;gap:8px;padding:8px 14px;border-bottom:1px solid #ffffff1c;background:#211b16}',
+    '.nbs-stats .ex-fig{height:auto;min-height:32px;padding:4px 12px;white-space:normal}',
+    '.nbs-stats .ex-fig b{font-size:14px}',
+    // ----- Places -----
+    '.nbs-side{width:236px}',
+    '.nbs-side .ex-scroll{display:flex;flex-direction:column;gap:4px}',
+    '.nbs-place{flex:none;background:transparent}',
+    '.nbs-place.on,.nbs-place.on:hover{background:#51442f}',
+    '.nbs-place span{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.2}',
+    '.nbs-place em{flex:none;padding:0 6px;border-radius:8px;background:#ffc933;color:#17110a;font-size:11px;font-style:normal;font-weight:700;line-height:16px}',
+    '.nbs-place em:empty{display:none}',
+    '.nbs-place b{flex:none;min-width:20px;color:#a9a196;font-size:12px;font-weight:400;text-align:right}',
+    '.nbs-place.none{opacity:.5}',
+    '.nbs-group{flex:none;padding:6px 8px 2px;color:#a9a196;font-size:12px}',
+    // ----- Items at hand -----
+    // One column of items stays in view next to a very wide basket.
+    '.nbs-main{min-width:' + LIST_WIDTH + 'px}',
+    '.nbs-bar{display:flex;align-items:center;flex:none;flex-wrap:wrap;gap:8px}',
+    '.nbs-bar .ex-find{flex:1 1 180px;margin:0}',
+    '.nbs-bar svg{width:16px;height:16px;flex:none;color:#a9a196}',
+    '.nbs-bar .ex-chips{flex:0 1 auto;min-width:0}',
+    '.nbs-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(268px,1fr));align-content:start;gap:6px;padding-bottom:10px}',
+    '.nbs-list .ex-more,.nbs-list .ex-note{grid-column:1/-1}',
+    '.nbs-item{min-height:58px;padding:6px 10px 6px 8px;border-left:3px solid transparent;background:#211b16;contain:content}',
+    '.nbs-item.want{border-left-color:#ffc933}',
+    '.nbs-item.no,.nbs-item.gone{opacity:.45}',
+    '.nbs-item>img{width:42px;height:42px}',
+    '.nbs-text{flex:1;min-width:0}',
+    '.nbs-text b{display:block;font-weight:600;line-height:1.25;overflow-wrap:anywhere}',
+    '.nbs-text small{display:flex;flex-wrap:wrap;column-gap:8px;color:#a9a196;font-size:12px;line-height:1.3}',
+    '.nbs-text small>*:empty{display:none}',
+    '.nbs-num{flex:none;text-align:right;line-height:1.3}',
+    '.nbs-num b{display:block;font-size:14px}',
+    '.nbs-num i{color:#74d162;font-size:12px;font-style:normal;font-weight:700}',
+    // ----- The basket -----
+    '.nbs-basketpane{flex:0 1 ' + BASKET_WIDTH + 'px;min-width:300px;gap:8px;padding:10px 14px 12px}',
+    '.nbs-bscroll{flex:0 1 auto;margin:0 auto;max-width:100%;overflow:auto}',
+    '.nbs-bscroll::-webkit-scrollbar{width:6px;height:6px}',
+    '.nbs-bscroll::-webkit-scrollbar-thumb{background:#5a4d3e;border-radius:3px}',
+    '.nbs-basket{position:relative}',
+    '.nbs-cell{position:absolute;display:flex;align-items:center;justify-content:center;width:' + CELL + 'px;height:' + CELL + 'px;border:1px solid #ffffff14;border-radius:8px;background:#17130f}',
+    '.nbs-cell.item{z-index:1;border:2px solid #5a5650;background:#0f0c0a;cursor:pointer}',
+    '.nbs-cell.item:hover{background:#40372d}',
+    '.nbs-cell.want{border-color:#ffc933}',
+    '.nbs-cell.ghost{z-index:1;border:2px dashed #4f8e43;background:transparent}',
+    '.nbs-cell.ghost img{opacity:.35}',
+    '.nbs-cell.landing{z-index:1;border:2px solid #74d162;background:#0f0c0a}',
+    '.nbs-cell img{object-fit:contain}',
+    '.nbs-cell em{position:absolute;right:2px;bottom:2px;padding:0 4px;border-radius:5px;background:#14161a;font-size:12px;font-style:normal;font-weight:700;line-height:16px}',
+    '.nbs-cell em:empty{display:none}',
+    '.nbs-under{display:flex;flex-direction:column;flex:0 1000 auto;gap:8px;min-height:120px;overflow-y:auto}',
+    '.nbs-under::-webkit-scrollbar{width:6px}',
+    '.nbs-under::-webkit-scrollbar-thumb{background:#5a4d3e;border-radius:3px}',
+    '.nbs-wishes{display:grid;flex:none;gap:4px}',
+    '.nbs-wish{min-height:32px;padding:4px 10px;background:#211b16}',
+    '.nbs-wish.on,.nbs-wish.on:hover{background:#51442f}',
+    '.nbs-wish i{flex:none;width:16px;height:16px;border:2px solid #5a5650;border-radius:9px}',
+    '.nbs-wish.hit i{border-color:#74d162;background:#74d162}',
+    '.nbs-wish span{flex:1;min-width:0;font-weight:600;line-height:1.2;overflow-wrap:anywhere}',
+    '.nbs-wish small{flex:none;color:#a9a196;font-size:12px}',
+    '.nbs-wish u{flex:none;padding:0 6px;border-radius:8px;background:#ffb02e;color:#17110a;font-size:11px;font-weight:700;line-height:16px;text-decoration:none}',
+    '.nbs-meter{flex:none}',
+    '.nbs-meter>div:first-child{display:flex;align-items:baseline;gap:8px;margin-bottom:4px}',
+    '.nbs-meter span{color:#a9a196;font-size:12px}',
+    '.nbs-meter b{flex:1}',
+    '.nbs-meter em{font-size:12px;font-style:normal}',
+    '.nbs-meter .ex-bar{position:relative;height:6px}',
+    '.nbs-meter .ex-bar i{position:absolute;inset:0;background:#c9a46a}',
+    '.nbs-meter .ex-bar.gain i{background:#74d162}',
+    '.nbs-meter .ex-bar.gain i+i{background:#ffc933}',
+    '.nbs-meter .ex-bar.warn i{background:#ffb02e}',
+    '.nbs-meter .ex-bar.bad i{background:#ff6b57}',
+    '.nbs-btns{display:flex;flex-wrap:wrap;flex:none;gap:6px}',
+    '.nbs-btns .ex-btn{flex:1 1 auto;height:34px}',
+    '.nbs-send{flex:none;width:100%}',
+    '.nbs-tip{position:fixed;z-index:950;max-width:300px;padding:8px 10px;border:1px solid #ffffff1c;border-radius:8px;background:#2c251e;font-size:12px;pointer-events:none}',
+    '.nbs-tip b{display:block;font-size:13px}',
+    '#' + OPEN_ID + '{position:fixed;right:24px;top:18px;z-index:900;display:none;height:34px;padding:0 14px;border:0;border-radius:9px;background:#ffc933;color:#17110a;font:700 13px "Noto Sans SC","Microsoft YaHei",sans-serif;cursor:pointer}',
+    '#' + OPEN_ID + ':hover{background:#ffd968}'
   ].join('\n');
 
   function send(message) {
@@ -246,17 +239,13 @@
     return state;
   }
 
-  function esc(text) {
-    return String(text == null ? '' : text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  }
-
   function num(value) {
     var n = Number(value);
 
     return isFinite(n) ? n : 0;
   }
 
-  // The plugin weighs in the game's units; the panel's own max kg converts them.
+  // The plugin weighs in the game's units; the panel's max kg converts them.
   function kgOf(units, state) {
     var data = station.data;
 
@@ -269,11 +258,14 @@
     return station.names[id] || '';
   }
 
-  // The stacks in the chosen place ("all" is every storage, without the bag), before the wanted filter and search.
+  // The stacks in the chosen place ("all" is every storage, without the bag), before the wanted filter and search. A wish
+  // she has, once picked, shows that kind from everywhere, the bag included.
   function inScope() {
     var data = station.data;
 
     return data.items.filter(function (item) {
+      if (station.kind) return String(item.c) === station.kind;
+
       return station.sel === 'all' ? item.owner !== data.bag : String(item.owner) === station.sel;
     });
   }
@@ -306,230 +298,402 @@
     return item.q > 1 ? labels.each.replace('{0}', item.g1).replace('{1}', item.gs).replace('{2}', item.q) : labels.one.replace('{0}', item.g1);
   }
 
-  function infoAttrs(item) {
-    if (!hasInfoTip(item)) return '';
-
-    var note = gainText(item);
-
-    return ' data-slip-item="' + item.cfg + '"' + (note && infoTags().indexOf('note') >= 0 ? ' data-slip-note="' + esc(note) + '"' : '');
-  }
-
   function itemById(id) {
     return station.byId[id] || null;
   }
 
-  // The station is drawn into fixed slots, and each slot is only touched when its own html changed, so a new answer
-  // that moves one stack leaves the other few hundred rows, and their icons, alone.
-  var FRAME_HTML =
-    '<div class="nbs-pane nbs-source"><div class="nbs-head"><span class="nbs-title" data-s="srctitle"></span><span class="nbs-sub" data-s="srcsub"></span></div>' +
-    '<div class="nbs-split"><div class="nbs-places" data-s="places"></div><div class="nbs-col">' +
-    '<div class="nbs-search"><span>&#9906;</span><input data-q="1"></div><div class="nbs-scope" data-s="scope"></div>' +
-    '<div class="nbs-list" data-s="list"></div><div class="nbs-hint" data-s="addhint"></div></div></div></div>' +
-    '<div class="nbs-pane nbs-basketpane"><div class="nbs-head"><span class="nbs-title" data-s="btitle"></span><span class="nbs-sub" data-s="bsub"></span></div>' +
-    '<div class="nbs-bscroll"><div class="nbs-basket" data-s="grid"></div></div><div class="nbs-hint" style="text-align:center" data-s="takehint"></div>' +
-    '<div data-s="wishes"></div><div data-s="meters"></div><div class="nbs-plan" data-s="plan"></div>' +
-    '<div class="nbs-btns" style="margin-top:14px" data-s="btns"></div><div class="nbs-btns" data-s="send"></div></div>' +
-    '<div class="nbs-side"><div class="nbs-pane" data-s="side"></div><button class="nbs-btn is-quiet" data-act="game" style="flex:none" data-s="game"></button></div>' +
-    '<div class="nbs-tip"></div><div class="nbs-fit"></div>';
+  function look() { return window.ExiledLook; }
 
   // Two parts of one line, joined by the line the plugin sends in the game language: "Tier 3, drops in 5 h".
   function clause(line, first, second) {
     return line.replace(/\{(\d)\}/g, function (token, slot) { return slot === '0' ? first : second; });
   }
 
-  function fill(node, name, html) {
-    var el = node.__slots[name];
-
-    if (el.__html === html) return;
-
-    el.innerHTML = html;
-    el.__html = html;
+  // Makes a node inside parent.
+  function add(parent, tag, className, text) {
+    return parent.appendChild(look().el(parent.ownerDocument, tag, className, text));
   }
 
-  // Puts the rows in el in order, reusing every node whose key and html are unchanged.
-  function patchKeyed(doc, el, rows) {
-    var old = {};
-    var tmp = doc.createElement('div');
-    var prev = null;
+  function drawing(paths) {
+    return 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#c9a46a" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="' + paths + '"/></svg>');
+  }
 
-    for (var child = el.firstElementChild; child; child = child.nextElementSibling) {
-      if (child.__k !== undefined) old[child.__k] = child;
-    }
+  // Many storages have no picture in the game's furniture table, so those show a plain box.
+  var BOX_ICON = drawing('M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8');
+  var ALL_ICON = drawing('M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z');
+  var BAG_ICON = drawing('M7 9a5 5 0 0 1 10 0v11H7zM10 5V3h4v2M9 14h6v6H9z');
 
-    rows.forEach(function (row) {
-      var node = old[row.k];
+  function button(parent, act, className) {
+    var node = add(parent, 'button', className);
 
-      if (node && node.__h === row.h) {
-        delete old[row.k];
-      } else {
-        tmp.innerHTML = row.h;
-        node = tmp.firstElementChild;
-        node.__k = row.k;
-        node.__h = row.h;
-      }
+    node.setAttribute('data-act', act);
 
-      var at = prev ? prev.nextSibling : el.firstChild;
+    return node;
+  }
 
-      if (at !== node) el.insertBefore(node, at);
+  function meter(parent) {
+    var node = add(parent, 'div', 'nbs-meter');
+    var line = add(node, 'div');
 
-      prev = node;
+    node.nbsLabel = add(line, 'span');
+    node.nbsValue = add(line, 'b');
+    node.nbsNote = add(line, 'em');
+    node.nbsBar = add(node, 'div', 'ex-bar');
+    add(node.nbsBar, 'i');
+
+    return node;
+  }
+
+  // Builds the window once per page. Every draw after that only writes what changed.
+  function buildStation(node) {
+    var doc = node.ownerDocument;
+    var s = node.__slots = {};
+    var win = add(node, 'div', 'ex-ui ex-win nbs-win');
+    var head = add(win, 'div', 'ex-head');
+
+    add(head, 'div', 'ex-logo').appendChild(basketGlyph(doc));
+
+    var titles = add(head, 'div');
+
+    s.title = add(titles, 'div', 'ex-title');
+    s.day = add(titles, 'div', 'ex-sub');
+    add(head, 'div', 'ex-gap');
+    s.game = button(head, 'game', 'ex-btn');
+    s.close = button(head, 'close', 'ex-x');
+    s.close.textContent = '\u00d7';
+    s.stats = add(win, 'div', 'nbs-stats');
+
+    var cols = add(win, 'div', 'ex-cols');
+    var side = add(cols, 'div', 'ex-side nbs-side');
+
+    s.srctitle = add(side, 'div', 'ex-h');
+    s.places = add(side, 'div', 'ex-scroll');
+    // A picture the game has no file for.
+    s.places.addEventListener('error', function (e) { if (e.target.src !== BOX_ICON) e.target.src = BOX_ICON; }, true);
+
+    var main = add(cols, 'div', 'ex-main nbs-main');
+    var bar = add(main, 'div', 'nbs-bar');
+    var find = add(bar, 'div', 'ex-find');
+
+    find.appendChild(strokes(doc, ['M15.5 15.5L20 20', 'M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 0 0 0-13z']));
+    node.__input = add(find, 'input');
+    node.__input.setAttribute('data-q', '1');
+    s.scope = add(bar, 'div', 'ex-chips');
+    s.list = add(main, 'div', 'ex-scroll nbs-list');
+
+    var pane = node.__bpane = add(cols, 'div', 'ex-det nbs-basketpane');
+
+    s.btitle = add(pane, 'div', 'ex-h');
+    s.bname = add(s.btitle, 'span');
+    s.bsub = add(s.btitle, 'em');
+    node.__bscroll = add(pane, 'div', 'nbs-bscroll');
+    s.grid = add(node.__bscroll, 'div', 'nbs-basket');
+    s.takehint = add(pane, 'div', 'ex-soft');
+
+    var under = add(pane, 'div', 'nbs-under');
+
+    s.wishtitle = add(under, 'div', 'ex-h');
+    s.wishes = add(under, 'div', 'nbs-wishes');
+    s.pending = add(under, 'div', 'ex-soft');
+    s.satiety = meter(under);
+    s.satietyHint = add(under, 'div', 'ex-soft');
+    s.progress = meter(under);
+    s.progress.nbsBar.className = 'ex-bar gain';
+    add(s.progress.nbsBar, 'i');
+    s.weight = meter(under);
+    s.plan = add(under, 'div', 'ex-soft');
+    add(pane, 'div', 'ex-gap');
+    s.btns = add(pane, 'div', 'nbs-btns');
+    s.fill = button(s.btns, 'fill', 'ex-btn');
+    s.takeall = button(s.btns, 'takeall', 'ex-btn');
+    s.putaway = button(s.btns, 'putaway', 'ex-btn');
+    s.breakdown = button(s.btns, 'breakdown', 'ex-btn');
+    s.callback = button(s.btns, 'callback', 'ex-btn');
+    s.warn = add(pane, 'div', 'ex-bad');
+    s.send = button(pane, 'send', 'ex-go nbs-send');
+
+    s.say = add(add(win, 'div', 'ex-foot'), 'div', 'ex-gap');
+    node.__tip = add(node, 'div', 'ex-ui nbs-tip');
+    node.__tip.style.display = 'none';
+    node.__fit = add(node, 'div', 'nbs-fit');
+
+    look().grow(s.list, function () {
+      if (!station.data || station.listShown >= station.listCount) return;
+
+      station.listShown += LIST_CHUNK;
+      station.version++;
+      draw(doc, node);
+    });
+  }
+
+  function strokes(doc, paths) {
+    var svg = doc.createElementNS(SVG_NS, 'svg');
+
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '1.8');
+    paths.forEach(function (d) {
+      var path = doc.createElementNS(SVG_NS, 'path');
+
+      path.setAttribute('d', d);
+      path.setAttribute('stroke-linejoin', 'round');
+      svg.appendChild(path);
     });
 
-    var rest = prev ? prev.nextSibling : el.firstChild;
+    return svg;
+  }
 
-    while (rest) {
-      var next = rest.nextSibling;
+  function basketGlyph(doc) { return strokes(doc, BASKET_STROKES); }
 
-      el.removeChild(rest);
-      rest = next;
+  function makePlace(doc) {
+    return function (item) {
+      if (item.group) return look().el(doc, 'div', 'nbs-group');
+
+      var node = look().el(doc, 'div', 'ex-row act nbs-place');
+
+      node.nbsIcon = add(node, 'img');
+      node.nbsName = add(node, 'span');
+      node.nbsWant = add(node, 'em');
+      node.nbsCount = add(node, 'b');
+
+      return node;
+    };
+  }
+
+  function updatePlace(node, item) {
+    var L = look();
+
+    if (item.group) {
+      L.text(node, item.group);
+
+      return;
     }
+
+    L.cls(node, 'ex-row act nbs-place' + (station.sel === item.key ? ' on' : '') + (item.count ? '' : ' none'));
+    L.attr(node, 'data-p', item.key);
+    L.img(node.nbsIcon, item.icon);
+    L.text(node.nbsName, item.name);
+    L.text(node.nbsWant, item.want || '');
+    L.text(node.nbsCount, item.count);
   }
 
-  function rowHtml(item, state) {
-    var labels = station.data.labels;
-
-    if (item.gone) return '<div class="nbs-row is-gone"><img src="' + esc(item.ic) + '"><span class="nbs-nm">' + esc(item.n) + '</span><span class="nbs-meta">x0</span></div>';
-
-    var kg = kgOf(item.kg, state);
-
-    return '<div class="nbs-row' + (item.no ? ' is-no' : '') + '" data-add="' + item.id + '"' + infoAttrs(item) + '><img src="' + esc(item.ic) + '"><span class="nbs-nm">' + esc(item.n) + '</span>' +
-      (item.wanted ? '<span class="nbs-tag">' + esc(labels.wanted) + '</span>' : '') +
-      (item.g1 > 0 ? '<span class="nbs-gain">+' + item.g1 + '</span>' : '') +
-      '<span class="nbs-meta">' + item.w + 'x' + item.h + ' &middot; x' + item.q + (kg ? ' &middot; ' + kg : '') + '</span>' +
-      (station.sel === 'all' ? '<span class="nbs-where">' + esc(placeName(item.owner)) + '</span>' : '') + '</div>';
-  }
-
-  function drawSource(doc, node, state) {
+  function drawPlaces(doc, node) {
     var data = station.data;
     var labels = data.labels;
     var counts = {};
     var wants = {};
     var storageN = 0;
+    var storageWant = 0;
 
     data.items.forEach(function (item) {
       counts[item.owner] = (counts[item.owner] || 0) + 1;
 
-      if (item.wanted) wants[item.owner] = true;
-      if (item.owner !== data.bag) storageN++;
+      if (item.wanted) wants[item.owner] = (wants[item.owner] || 0) + 1;
+
+      if (item.owner !== data.bag) {
+        storageN++;
+        if (item.wanted) storageWant++;
+      }
     });
 
-    var place = function (key, name, count, isWant) {
-      return { k: 'p' + key, h: '<div class="nbs-place' + (station.sel === key ? ' is-on' : '') + '" data-p="' + esc(key) + '"><span class="nbs-dot' + (isWant ? ' is-w' : '') + '"></span><span class="nbs-pname">' + esc(name) + '</span><span class="nbs-cnt">' + count + '</span></div>' };
-    };
-    var places = [{ k: 'sep-s', h: '<div class="nbs-sep">' + esc(labels.storage) + '</div>' }, place('all', labels.allStorage, storageN, true)];
+    var rows = [{ key: 'g1', group: labels.storage }, { key: 'all', name: labels.allStorage, icon: ALL_ICON, count: storageN, want: storageWant }];
 
     data.places.forEach(function (p) {
-      if (p.id !== data.bag) places.push(place(String(p.id), p.name, counts[p.id] || 0, !!wants[p.id]));
+      if (p.id !== data.bag) rows.push({ key: String(p.id), name: p.name, icon: p.ic || BOX_ICON, count: counts[p.id] || 0, want: wants[p.id] });
     });
 
-    if (data.bag) places.push({ k: 'sep-b', h: '<div class="nbs-sep">' + esc(labels.onYou) + '</div>' }, place(String(data.bag), labels.bag, counts[data.bag] || 0, !!wants[data.bag]));
+    if (data.bag) rows.push({ key: 'g2', group: labels.onYou }, { key: String(data.bag), name: labels.bag, icon: BAG_ICON, count: counts[data.bag] || 0, want: wants[data.bag] });
 
-    patchKeyed(doc, node.__slots.places, places);
+    look().list(node.__slots.places, rows, function (row) { return row.key; }, makePlace(doc), updatePlace);
+  }
 
+  function makeItem(doc) {
+    return function (item) {
+      if (item.note) return look().el(doc, 'div', 'ex-note');
+
+      var node = look().el(doc, 'div', 'ex-row act nbs-item');
+
+      node.nbsIcon = add(node, 'img');
+
+      var text = add(node, 'div', 'nbs-text');
+
+      node.nbsName = add(text, 'b');
+
+      var small = add(text, 'small');
+
+      node.nbsWhere = add(small, 'span');
+      node.nbsSize = add(small, 'span');
+      node.nbsKg = add(small, 'span');
+
+      var numbers = add(node, 'div', 'nbs-num');
+
+      node.nbsCount = add(numbers, 'b');
+      node.nbsGain = add(numbers, 'i');
+
+      return node;
+    };
+  }
+
+  function tagInfo(node, item) {
+    var L = look();
+    var has = !item.gone && hasInfoTip(item);
+    var note = has && infoTags().indexOf('note') >= 0 ? gainText(item) : '';
+
+    L.attr(node, 'data-slip-item', has ? item.cfg : null);
+    L.attr(node, 'data-slip-note', note || null);
+  }
+
+  function updateItem(node, item) {
+    var L = look();
+
+    if (item.note) {
+      L.text(node, item.note);
+
+      return;
+    }
+
+    L.cls(node, 'ex-row nbs-item' + (item.gone ? ' gone' : ' act') + (item.no ? ' no' : '') + (item.wanted ? ' want' : ''));
+    L.attr(node, 'data-add', item.gone ? null : item.id);
+    tagInfo(node, item);
+    L.img(node.nbsIcon, item.ic);
+    L.text(node.nbsName, item.n);
+    L.text(node.nbsWhere, !item.gone && station.sel === 'all' ? placeName(item.owner) : '');
+    L.text(node.nbsSize, item.gone ? '' : item.w + 'x' + item.h);
+    L.text(node.nbsKg, item.gone ? '' : kgOf(item.kg, station.state));
+    L.text(node.nbsCount, 'x' + (item.gone ? 0 : item.q));
+    L.text(node.nbsGain, item.g1 > 0 ? '+' + item.g1 : '');
+  }
+
+  function makeChip(doc) {
+    return function () {
+      var node = look().el(doc, 'button', 'ex-chip');
+
+      node.nbsName = add(node, 'span');
+      node.nbsCount = add(node, 'b');
+
+      return node;
+    };
+  }
+
+  function updateChip(node, chip) {
+    look().cls(node, 'ex-chip' + (chip.on ? ' on' : ''));
+    look().attr(node, 'data-f', chip.key);
+    look().text(node.nbsName, chip.name);
+    look().text(node.nbsCount, chip.count);
+  }
+
+  function drawItems(doc, node) {
+    var labels = station.data.labels;
+    var s = node.__slots;
     var scope = inScope();
     var filt = filterOf(scope);
     // Every typed word has to be in the name, in any order, so a stray space hides nothing.
     var words = station.query.toLowerCase().split(/\s+/).filter(Boolean);
     var wantN = 0;
     var visible = scope.filter(function (item) {
+      if (item.wanted) wantN++;
+      if (filt === 'wanted' && !item.wanted) return false;
+      if (!words.length) return true;
+
       var name = String(item.n).toLowerCase();
 
-      if (item.wanted) wantN++;
-
-      return (filt !== 'wanted' || item.wanted) && words.every(function (w) { return name.indexOf(w) >= 0; });
+      return words.every(function (w) { return name.indexOf(w) >= 0; });
     });
-    var rows = steady(visible, station.sel + '|' + filt + '|' + station.query).map(function (item) {
-      return { k: item.gone ? item.k : rowKey(item), h: rowHtml(item, state) };
-    });
-
-    if (!rows.length) rows = [{ k: 'hint', h: '<div class="nbs-hint">' + esc(filt === 'wanted' ? labels.nothingWanted : labels.nothing) + '</div>' }];
+    var rows = steady(visible, station.sel + '|' + station.kind + '|' + filt + '|' + station.query);
 
     if (station.listKey !== station.orderKey) {
       station.listKey = station.orderKey;
       station.listShown = LIST_FIRST;
+      s.list.scrollTop = 0;
     }
 
-    drawList(doc, node, rows);
-    fill(node, 'srctitle', esc(labels.takeFrom));
-    fill(node, 'srcsub', esc(labels.takeFromSub));
-    fill(node, 'scope', '<button data-f="wanted" class="' + (filt === 'wanted' ? 'is-on' : '') + '">' + esc(labels.sheWants) + ' <b>' + wantN + '</b></button>' +
-      '<button data-f="all" class="' + (filt === 'all' ? 'is-on' : '') + '">' + esc(labels.everything) + ' <b>' + scope.length + '</b></button>');
-    fill(node, 'addhint', esc(labels.addHint));
+    station.listCount = rows.length;
 
-    if (node.__input.placeholder !== labels.search) node.__input.placeholder = labels.search;
+    var shown = rows.length ? rows.slice(0, station.listShown) : [{ note: filt === 'wanted' ? labels.nothingWanted : labels.nothing }];
+
+    look().list(s.list, shown, function (item) { return item.note ? 'note' : item.gone ? item.k : rowKey(item); }, makeItem(doc), updateItem);
+    look().list(s.scope, [{ key: 'wanted', name: labels.sheWants, count: wantN, on: filt === 'wanted' }, { key: 'all', name: labels.everything, count: scope.length, on: filt === 'all' }],
+      function (chip) { return chip.key; }, makeChip(doc), updateChip);
+    look().attr(node.__input, 'placeholder', labels.search);
   }
 
-  // The first rows of the list go in with the station; the rest follow a few dozen a frame, so a home with hundreds of
-  // stacks never holds a frame up. Rows already shown stay shown through later answers, so the list never shrinks
-  // under the mouse. A newer draw ends the steps of the one before it.
-  function drawList(doc, node, rows) {
-    var shown = station.listShown;
+  function makeCell(doc) {
+    return function (cell) {
+      var node = look().el(doc, 'div', 'nbs-cell');
 
-    station.listRows = rows;
+      if (cell.item) {
+        node.nbsIcon = add(node, 'img');
+        node.nbsCount = add(node, 'em');
+      }
 
-    if (rows.length <= shown || typeof requestAnimationFrame === 'undefined') {
-      patchKeyed(doc, node.__slots.list, rows);
+      return node;
+    };
+  }
 
-      return;
+  function px(value) { return value + 'px'; }
+
+  function updateCell(node, cell) {
+    var L = look();
+    var item = cell.item;
+    var width = (item ? item.w : 1) * PITCH - (PITCH - CELL);
+    var height = (item ? item.h : 1) * PITCH - (PITCH - CELL);
+    var at = [cell.x, cell.y, width, height].join();
+
+    if (node.nbsAt !== at) {
+      node.nbsAt = at;
+      node.style.left = px(cell.x * PITCH);
+      node.style.top = px(cell.y * PITCH);
+      node.style.width = px(width);
+      node.style.height = px(height);
+
+      if (item) node.nbsIcon.style.width = node.nbsIcon.style.height = px(Math.max(16, Math.min(width, height) - 14));
     }
 
-    patchKeyed(doc, node.__slots.list, rows.slice(0, shown));
+    if (!item) return;
 
-    var token = ++station.listToken;
-
-    requestAnimationFrame(function () {
-      if (station.listToken !== token || station.doc !== doc || !station.data) return;
-
-      station.listShown = shown + LIST_CHUNK;
-      drawList(doc, node, station.listRows);
-    });
-  }
-
-  function cellHtml(item, className, attr) {
-    var width = item.w * PITCH - (PITCH - CELL);
-    var height = item.h * PITCH - (PITCH - CELL);
-    var size = Math.max(16, Math.min(width, height) - 14);
-
-    return '<div class="nbs-cell ' + className + '"' + attr + ' style="left:' + item.x * PITCH + 'px;top:' + item.y * PITCH + 'px;width:' + width + 'px;height:' + height + 'px">' +
-      '<img src="' + esc(item.ic) + '" style="width:' + size + 'px;height:' + size + 'px"><span class="nbs-q">' + (item.q > 1 ? item.q : '') + '</span></div>';
+    L.cls(node, 'nbs-cell ' + cell.kind);
+    L.attr(node, 'data-take', cell.isIn ? item.id : null);
+    tagInfo(node, cell.isIn ? item : { gone: true });
+    L.img(node.nbsIcon, item.ic);
+    L.text(node.nbsCount, cell.count > 1 ? cell.count : '');
   }
 
   // While a fill is on its way, its planned stacks show solid in their cells; the plugin's answer replaces them with
   // what really went in.
-  function drawBasket(doc, node, state, isFilling) {
+  function drawGrid(doc, node, isFilling) {
     var data = station.data;
     var labels = data.labels;
-    var wish = state.wish || {};
+    var s = node.__slots;
     var cols = data.cols || 5;
     var rows = data.gridRows || 3;
     var cells = [];
     var used = 0;
 
-    for (var c = 0; c < cols * rows; c++) cells.push({ k: 'c' + c, h: '<div class="nbs-cell" style="left:' + (c % cols) * PITCH + 'px;top:' + Math.floor(c / cols) * PITCH + 'px"></div>' });
+    for (var c = 0; c < cols * rows; c++) cells.push({ key: 'c' + c, x: c % cols, y: Math.floor(c / cols) });
 
     data.basket.forEach(function (item) {
       used += item.w * item.h;
-      cells.push({ k: 'i' + item.id, h: cellHtml(item, 'is-item' + (item.wanted ? ' is-w' : ''), ' data-take="' + item.id + '"' + infoAttrs(item)) });
+      cells.push({ key: 'i' + item.id, item: item, x: item.x, y: item.y, count: item.q, isIn: true, kind: 'item' + (item.wanted ? ' want' : '') });
     });
 
     // Where Fill would put each stack, drawn faintly in the free cells.
     (data.picks || []).forEach(function (pick) {
       var item = itemById(pick.id);
 
-      if (item) cells.push({ k: 'g' + pick.id, h: cellHtml({ x: pick.x, y: pick.y, w: item.w, h: item.h, ic: item.ic, q: pick.q || item.q }, isFilling ? 'is-landing' : 'is-ghost', '') });
+      if (item) cells.push({ key: 'g' + pick.id, item: item, x: pick.x, y: pick.y, count: pick.q || item.q, kind: isFilling ? 'landing' : 'ghost' });
     });
 
-    var grid = node.__slots.grid;
-    var width = cols * PITCH - (PITCH - CELL);
-    var size = 'width:' + width + 'px;height:' + (rows * PITCH - (PITCH - CELL)) + 'px';
+    var size = cols + 'x' + rows;
 
-    if (grid.__size !== size) {
-      grid.style.cssText = size;
-      grid.__size = size;
-      // A wider basket widens its pane, as far as the take-from list leaves room; past that, and past the screen's
-      // height, the grid scrolls in its own box, which keeps two rows in view.
-      node.__bpane.style.flexBasis = paneWidth(cols) + 'px';
-      node.__bscroll.style.minHeight = (Math.min(rows, MIN_ROWS) * PITCH - (PITCH - CELL) + SCROLLBAR) + 'px';
+    if (s.grid.nbsSize !== size) {
+      s.grid.nbsSize = size;
+      s.grid.style.width = px(cols * PITCH - (PITCH - CELL));
+      s.grid.style.height = px(rows * PITCH - (PITCH - CELL));
+      // A wider basket widens its pane, as far as the item list leaves room; past that, and past the screen's height,
+      // the grid scrolls in its own box, which keeps two rows in view.
+      node.__bpane.style.flexBasis = px(paneWidth(cols));
+      node.__bscroll.style.minHeight = px(Math.min(rows, MIN_ROWS) * PITCH - (PITCH - CELL) + SCROLLBAR);
       node.__bscroll.scrollTop = 0;
       node.__bscroll.scrollLeft = 0;
       // A basket with more rows or columns needs more room, so on a small screen it shows at a smaller UI size, up
@@ -538,103 +702,236 @@
       node.__fit.style.height = 'calc(' + fitHeight(Math.min(rows, FIT_ROWS)) + 'px + 6vh)';
     }
 
-    patchKeyed(doc, grid, cells);
-    fill(node, 'btitle', esc(labels.basket));
-    fill(node, 'bsub', esc(labels.cells.replace('{0}', used).replace('{1}', cols * rows)));
-    fill(node, 'takehint', esc(labels.takeHint));
+    look().list(s.grid, cells, function (cell) { return cell.key; }, makeCell(doc), updateCell);
+    look().text(s.bname, labels.basket);
+    look().text(s.bsub, labels.cells.replace('{0}', used).replace('{1}', cols * rows));
+    look().text(s.takehint, labels.takeHint);
+    look().show(s.takehint, data.basket.length && !data.away);
+  }
 
-    var chips = (wish.chips || []).map(function (chip) {
-      return '<span class="nbs-chip ' + (chip.hit ? 'is-hit' : 'is-miss') + '">' + (chip.hit ? '&#10003; ' : '') + esc(chip.name) + '</span>';
-    }).join('');
+  function upper(text) {
+    var value = String(text || '');
 
-    if (wish.crisisShow && wish.crisisChipName) chips += '<span class="nbs-chip ' + (wish.crisisHit ? 'is-hit' : 'is-miss') + '">' + (wish.crisisHit ? '&#10003; ' : '') + esc(wish.crisisChipName) + '</span>';
+    return value.charAt(0).toUpperCase() + value.slice(1);
+  }
 
-    fill(node, 'wishes', chips ? '<div class="nbs-lbl">' + esc(labels.sheWants) + '</div><div class="nbs-chips">' + chips + '</div>' : '');
+  function makeWish(doc) {
+    return function () {
+      var node = look().el(doc, 'div', 'ex-row act nbs-wish');
 
-    var meters = '';
+      add(node, 'i');
+      node.nbsName = add(node, 'span');
+      node.nbsTrouble = add(node, 'u');
+      node.nbsHave = add(node, 'small');
 
-    if (state.maxKg > 0) {
-      var kw = Math.min(100, state.usedKg / state.maxKg * 100);
+      return node;
+    };
+  }
 
-      meters += '<div class="nbs-lbl">' + esc(labels.weight) + '</div><div class="nbs-meter"><i style="width:' + kw + '%"></i></div>' +
-        '<div class="nbs-mline"><span><b>' + state.usedKg.toFixed(1) + '</b> / ' + state.maxKg.toFixed(1) + ' kg</span><span>' + esc(labels.kgFree.replace('{0}', Math.max(0, state.maxKg - state.usedKg).toFixed(1))) + '</span></div>';
+  function updateWish(node, row) {
+    var L = look();
+
+    L.cls(node, 'ex-row nbs-wish act' + (row.hit ? ' hit' : '') + (row.on ? ' on' : ''));
+    L.attr(node, 'data-w', row.key);
+    L.text(node.nbsName, upper(row.name));
+    L.text(node.nbsTrouble, row.trouble);
+    L.show(node.nbsTrouble, !!row.trouble);
+    L.text(node.nbsHave, row.have);
+    L.cls(node.nbsHave, row.isNone && !row.hit ? 'ex-bad' : '');
+  }
+
+  // What she wants, each with whether the basket has some and how many the player has to give.
+  function wishRows(wish) {
+    var data = station.data;
+    var labels = data.labels;
+    var wishes = data.wishes || [];
+    var have = {};
+    var held = {};
+    var hits = {};
+
+    data.items.forEach(function (item) { if (item.wanted) have[item.c] = (have[item.c] || 0) + item.q; });
+    data.basket.forEach(function (item) { if (!item.no) held[item.c] = true; });
+    (wish.chips || []).forEach(function (chip) { hits[chip.name] = !!chip.hit; });
+
+    return wishes.map(function (w) {
+      return { key: w.c, name: w.n, trouble: w.trouble ? labels.trouble : '', hit: hits[w.n] || !!held[w.c], on: station.kind === String(w.c), isNone: !have[w.c], have: have[w.c] ? labels.youHave.replace('{0}', have[w.c]) : labels.youHaveNone };
+    });
+  }
+
+  function drawMeter(node, label, value, note, part, tone) {
+    var L = look();
+
+    L.show(node, true);
+    L.text(node.nbsLabel, label);
+    L.text(node.nbsValue, value);
+    L.text(node.nbsNote, note);
+    L.bar(node.nbsBar, part);
+    if (tone != null) L.cls(node.nbsBar, 'ex-bar' + (tone ? ' ' + tone : ''));
+  }
+
+  function drawNeeds(doc, node, state) {
+    var L = look();
+    var data = station.data;
+    var labels = data.labels;
+    var s = node.__slots;
+    var wish = state.wish || {};
+    var rows = wishRows(wish);
+    var isPending = !rows.length && !!wish.show && !wish.noWish;
+
+    L.text(s.wishtitle, labels.sheWants);
+    L.show(s.wishtitle, rows.length || isPending);
+    L.list(s.wishes, rows, function (row) { return row.key; }, makeWish(doc), updateWish);
+    L.text(s.pending, labels.pending);
+    L.show(s.pending, isPending);
+
+    // While she is dying only food counts, and the game's screen works out how much of it is enough.
+    var high = num(wish.satietyHigh);
+    var isDying = !!wish.dying && !data.away && high > 0;
+    var game = state.setup || {};
+
+    if (isDying) {
+      var satiety = num(wish.satiety);
+      var tone = satiety >= high ? '' : satiety >= num(wish.satietyMin) ? 'warn' : 'bad';
+
+      drawMeter(s.satiety, (game.localText && game.localText.basketSatietyLabel) || '', satiety + ' / ' + high, '', satiety / high, tone);
+      L.text(s.satietyHint, game.satietyHintText);
+      L.cls(s.satietyHint, 'ex-soft' + (tone ? ' ex-' + tone : ''));
+    } else {
+      L.show(s.satiety, false);
     }
+
+    L.show(s.satietyHint, isDying);
 
     var cur = num(wish.cur);
     var max = num(wish.max);
     var gain = num(wish.gain);
 
     if (max > 0) {
-      var pw = Math.min(cur, max) / max * 100;
-      var gw = Math.max(0, Math.min(gain, max - cur)) / max * 100;
-
-      meters += '<div class="nbs-lbl">' + esc(labels.progress) + '</div><div class="nbs-meter"><i style="width:' + pw + '%"></i><i class="is-gain" style="width:' + gw + '%"></i></div>' +
-        '<div class="nbs-mline"><span><b>' + cur + '</b> / ' + max + '</span><span class="nbs-g">' + (gain > 0 ? esc(labels.ifSent.replace('{0}', gain)) : '') + '</span></div>';
+      // The first bar is what the basket would bring it to, the second, on top of it, what it is now.
+      drawMeter(s.progress, labels.progress, cur + ' / ' + max, gain > 0 ? labels.ifSent.replace('{0}', gain) : '', (cur + Math.max(0, gain)) / max, null);
+      L.cls(s.progress.nbsNote, 'ex-good');
+      s.progress.nbsBar.lastChild.style.transform = 'scaleX(' + Math.min(1, Math.max(0, cur / max)).toFixed(3) + ')';
+    } else {
+      L.show(s.progress, false);
     }
 
-    fill(node, 'meters', meters);
-    fill(node, 'plan', esc(data.plan || ''));
+    if (state.maxKg > 0) {
+      var free = state.maxKg - state.usedKg;
 
-    var buttons = '';
-    var isEmpty = !data.basket.length;
-    var breakable = data.basket.filter(function (it) { return it.br; }).length;
+      drawMeter(s.weight, labels.weight, state.usedKg.toFixed(1) + ' / ' + state.maxKg.toFixed(1) + ' kg', labels.kgFree.replace('{0}', Math.max(0, free).toFixed(1)), state.usedKg / state.maxKg, free < 0 ? 'bad' : '');
+    } else {
+      L.show(s.weight, false);
+    }
 
-    if (settings.fill && !data.away) buttons += '<button class="nbs-btn" data-act="fill" title="' + esc(labels.fillTitle) + '">' + esc(labels.fill) + '</button>';
-    if (!data.away) buttons += '<button class="nbs-btn is-quiet" data-act="takeall" title="' + esc(labels.toBagTitle) + '"' + (isEmpty ? ' disabled' : '') + '>' + esc(labels.toBag) + '</button>';
-    if (breakable && !data.away) buttons += '<button class="nbs-btn is-quiet" data-act="breakdown" title="' + esc(labels.breakDownTitle) + '">' + esc(labels.breakDown) + ' (' + breakable + ')</button>';
-    if (settings.putAway && !data.away) buttons += '<button class="nbs-btn is-quiet" data-act="putaway" title="' + esc(labels.putAwayTitle) + '"' + (isEmpty ? ' disabled' : '') + '>' + esc(labels.putAway) + '</button>';
-    if (settings.callBack && data.away) buttons += '<button class="nbs-btn is-quiet" data-act="callback" title="' + esc(labels.callBackTitle) + '">' + esc(labels.callBack) + '</button>';
-
-    fill(node, 'btns', buttons);
-    fill(node, 'send', '<button class="nbs-btn is-main" data-act="send"' + (data.away || isEmpty ? ' disabled' : '') + '>' + esc(data.away ? labels.away : labels.send) + '</button>');
+    L.text(s.plan, data.plan);
+    L.show(s.plan, !!data.plan);
   }
 
-  function drawSide(node, state) {
+  function drawButtons(node, state) {
+    var L = look();
     var data = station.data;
     var labels = data.labels;
+    var s = node.__slots;
+    var isEmpty = !data.basket.length;
+    var isOver = !!(state.setup && state.setup.basketOverflow);
+    var breakable = data.basket.filter(function (it) { return it.br; }).length;
+
+    function one(name, label, tip, isShown, isOff) {
+      L.text(s[name], label);
+      L.attr(s[name], 'data-tip', tip);
+      L.show(s[name], isShown);
+      L.off(s[name], isOff);
+    }
+
+    one('fill', labels.fill, labels.fillTitle, settings.fill && !data.away, false);
+    one('takeall', labels.toBag, labels.toBagTitle, !data.away, isEmpty);
+    one('putaway', labels.putAway, labels.putAwayTitle, settings.putAway && !data.away, isEmpty);
+    one('breakdown', labels.breakDown + ' (' + breakable + ')', labels.breakDownTitle, breakable && !data.away, false);
+    one('callback', labels.callBack, labels.callBackTitle, settings.callBack && data.away, false);
+    one('send', data.away ? labels.away : labels.send, null, true, data.away || isEmpty || isOver);
+    L.text(s.warn, isOver ? state.setup.basketHintText : '');
+    L.show(s.warn, isOver);
+  }
+
+  function makeStat(doc) {
+    return function () {
+      var node = look().el(doc, 'div', 'ex-fig');
+
+      node.nbsLabel = add(node, 'span');
+      node.nbsValue = add(node, 'b');
+
+      return node;
+    };
+  }
+
+  function drawStatus(doc, node, state) {
+    var L = look();
+    var data = station.data;
+    var labels = data.labels;
+    var s = node.__slots;
     var tierName = state.wish && state.wish.tierName ? String(state.wish.tierName) : '';
-    var rows = (data.rows || []).map(function (row) {
+
+    L.text(s.title, labels.title);
+    L.text(s.day, data.day);
+    L.text(s.game, labels.game);
+    L.text(s.srctitle, labels.takeFrom);
+    L.show(s.stats, (data.rows || []).length);
+    L.list(s.stats, data.rows || [], function (row) { return row.label; }, makeStat(doc), function (stat, row) {
       var name = row.tier ? (tierName || row.tier) : '';
-      var value = name && row.value ? clause(labels.clause, name, row.value) : (name || row.value);
 
-      return '<div class="nbs-stat"><span>' + esc(row.label) + '</span><span class="' + (row.tone ? 'is-' + row.tone : '') + '">' + esc(value) + '</span></div>';
-    }).join('');
+      L.text(stat.nbsLabel, row.label);
+      L.text(stat.nbsValue, name && row.value ? clause(labels.clause, name, row.value) : (name || row.value));
+      L.cls(stat.nbsValue, row.tone ? 'ex-' + row.tone : '');
+    });
+  }
 
-    fill(node, 'side', '<div class="nbs-head"><span class="nbs-title">' + esc(labels.nextDoor) + '</span><span class="nbs-sub">' + esc(data.day) + '</span></div>' + rows);
-    fill(node, 'game', esc(labels.game));
+  // The line along the bottom: what the button under the mouse does, else how to add items.
+  function drawSay(node) {
+    var labels = station.labels || {};
+
+    look().text(node.__slots.say, station.tip || labels.addHint);
+    look().cls(node.__slots.say, station.tip ? 'ex-say' : 'ex-gap');
   }
 
   // The station before its first answer: the frame and its titles, so opening the basket shows it at once.
   function drawEmpty(doc, node) {
     if (node.__drawn === 'empty') return;
 
+    var L = look();
     var labels = station.labels || {};
+    var s = node.__slots;
 
     node.__drawn = 'empty';
-    ['places', 'list', 'grid'].forEach(function (name) { patchKeyed(doc, node.__slots[name], []); });
-    ['srcsub', 'scope', 'addhint', 'bsub', 'takehint', 'wishes', 'meters', 'plan', 'btns', 'send'].forEach(function (name) { fill(node, name, ''); });
-    fill(node, 'srctitle', esc(labels.takeFrom));
-    fill(node, 'btitle', esc(labels.basket));
-    fill(node, 'side', '<div class="nbs-head"><span class="nbs-title">' + esc(labels.nextDoor) + '</span></div>');
-    fill(node, 'game', esc(labels.game || settings.gameLabel || 'Game screen'));
+    ['places', 'list', 'grid', 'wishes', 'scope', 'stats'].forEach(function (name) { L.list(s[name], [], String, null, null); });
+    ['day', 'bsub', 'say'].forEach(function (name) { L.text(s[name], ''); });
+    ['stats', 'takehint', 'wishtitle', 'pending', 'satiety', 'satietyHint', 'progress', 'weight', 'plan', 'warn', 'fill', 'takeall', 'putaway', 'breakdown', 'callback', 'send'].forEach(function (name) { L.show(s[name], false); });
+    L.text(s.title, labels.title || settings.appLabel);
+    L.text(s.srctitle, labels.takeFrom);
+    L.text(s.bname, labels.basket);
+    L.text(s.game, labels.game || settings.gameLabel || 'Game screen');
   }
 
-  // Redraws only when the data, the panel's own numbers or the player's choices changed.
+  // Redraws only when the data, the panel's numbers or the player's choices changed.
   function draw(doc, node) {
     if (!station.data) return;
 
     var state = station.state || {};
     var wish = state.wish || {};
     var isFilling = station.filling > Date.now();
-    var key = [station.version, station.sel, station.filt, station.query, state.maxKg, state.usedKg, wish.cur, wish.max, wish.gain, wish.tierName,
-      JSON.stringify(wish.chips || []), wish.crisisShow, wish.crisisHit, wish.crisisChipName, isFilling, infoTags().join(',')].join('|');
+    var isOver = !!(state.setup && state.setup.basketOverflow);
+    var key = [station.version, station.sel, station.kind, station.filt, station.query, state.maxKg, state.usedKg, wish.cur, wish.max, wish.gain, wish.tierName, wish.show, wish.noWish,
+      wish.dying, wish.satiety, wish.satietyMin, wish.satietyHigh, isOver, JSON.stringify(wish.chips || []), isFilling, infoTags().join(',')].join('|');
 
     if (key === node.__drawn) return;
 
     node.__drawn = key;
-    drawSource(doc, node, state);
-    drawBasket(doc, node, state, isFilling);
-    drawSide(node, state);
+    drawPlaces(doc, node);
+    drawItems(doc, node);
+    drawGrid(doc, node, isFilling);
+    drawNeeds(doc, node, state);
+    drawButtons(node, state);
+    drawStatus(doc, node, state);
+    drawSay(node);
   }
 
   // The station lives in the page's body, outside the game's Vue app, so a re-render of the inventory leaves it alone.
@@ -647,14 +944,7 @@
     node = doc.createElement('div');
     node.id = STATION_ID;
     node.className = 'unity-interactive';
-    node.innerHTML = FRAME_HTML;
-    node.__slots = {};
-    node.querySelectorAll('[data-s]').forEach(function (el) { node.__slots[el.getAttribute('data-s')] = el; });
-    node.__input = node.querySelector('[data-q]');
-    node.__tip = node.querySelector('.nbs-tip');
-    node.__fit = node.querySelector('.nbs-fit');
-    node.__bpane = node.querySelector('.nbs-basketpane');
-    node.__bscroll = node.querySelector('.nbs-bscroll');
+    buildStation(node);
     // Clicks and keys stay in the station, so the inventory never reads them as its own.
     node.addEventListener('mousedown', function (e) { e.stopPropagation(); });
     node.addEventListener('keydown', function (e) { if (e.key !== 'Escape') e.stopPropagation(); });
@@ -731,16 +1021,24 @@
   }
 
   function onClick(doc, node, e) {
-    var target = e.target.closest('[data-p],[data-f],[data-add],[data-take],[data-act]');
+    var target = e.target.closest('[data-p],[data-f],[data-w],[data-add],[data-take],[data-act]');
     var data = station.data;
 
     if (!target || !data) return;
 
     if (target.hasAttribute('data-p')) {
       station.sel = target.getAttribute('data-p');
+      station.kind = '';
       draw(doc, node);
     } else if (target.hasAttribute('data-f')) {
       station.filt = target.getAttribute('data-f');
+      draw(doc, node);
+    } else if (target.hasAttribute('data-w')) {
+      var kind = target.getAttribute('data-w');
+
+      station.kind = station.kind === kind ? '' : kind;
+      station.sel = 'all';
+      station.filt = '';
       draw(doc, node);
     } else if (target.hasAttribute('data-add')) {
       var item = itemById(target.getAttribute('data-add'));
@@ -766,6 +1064,8 @@
       if (act === 'game') {
         station.isOff = true;
         hideStation(doc);
+      } else if (act === 'close') {
+        closeBasket(doc);
       } else if (act === 'send') {
         sendBasket(doc);
       } else {
@@ -781,6 +1081,18 @@
         press(isMax ? 'fillmax' : act);
         draw(doc, node);
       }
+    }
+  }
+
+  // The game's inventory closes the way it does for a click beside its panel.
+  function closeBasket(doc) {
+    var state = basketState(doc);
+
+    try {
+      if (state.setup && typeof state.setup.onClose === 'function') state.setup.onClose();
+      else doc.querySelector('.bg-mask').click();
+    } catch (err) {
+      send('diag|close failed: ' + err);
     }
   }
 
@@ -822,6 +1134,14 @@
   // The tip's text is built when the mouse reaches a new stack; moving within it only moves the tip.
   function onHover(doc, node, e) {
     var tip = node.__tip;
+    var explained = e.target.closest('[data-tip]');
+    var said = explained ? explained.getAttribute('data-tip') : '';
+
+    if (said !== station.tip) {
+      station.tip = said;
+      drawSay(node);
+    }
+
     var target = e.target.closest('[data-add],[data-take]');
 
     if (target !== station.hovered) {
@@ -839,8 +1159,12 @@
       var kg = kgOf(item.kg, station.state);
       var gain = gainText(item);
 
-      tip.innerHTML = '<b>' + esc(item.n) + '</b><span>' + item.w + 'x' + item.h + ' &middot; x' + item.q + (kg ? ' &middot; ' + kg : '') + '<br>' + esc(placeName(item.owner)) + '</span>' +
-        (gain ? '<span class="nbs-gain" style="display:block;margin-top:3px">' + esc(gain) + '</span>' : '');
+      tip.textContent = '';
+      add(tip, 'b', '', item.n);
+      add(tip, 'div', 'ex-soft', placeName(item.owner));
+      add(tip, 'div', 'ex-soft', item.w + 'x' + item.h + (kg ? '  ' + kg : '') + '  x' + item.q);
+      if (gain) add(tip, 'div', 'ex-good', gain);
+
       tip.style.display = 'block';
       // Measured once per stack, on screen: reading the size after each move would make the browser lay the page out
       // again.
@@ -852,7 +1176,7 @@
 
     if (!target) return;
 
-    // Worked out on screen, where the mouse is, then written in the station's own px, which its UI size multiplies.
+    // Worked out on screen, where the mouse is, then written in the station's px, which its UI size multiplies.
     var view = doc.defaultView;
     var zoom = zoomOf(node);
     var gap = 14 * zoom;
@@ -882,6 +1206,7 @@
     station.doc = doc;
     station.isOff = false;
     station.sel = 'all';
+    station.kind = '';
     station.filt = '';
     station.query = '';
     station.data = null;
@@ -892,7 +1217,7 @@
     station.seen = {};
     station.listKey = null;
     station.listShown = LIST_FIRST;
-    station.listToken++;
+    station.tip = '';
     station.askAt = 0;
     station.filling = 0;
     station.hovered = null;
@@ -1038,7 +1363,7 @@
 
       if (!doc.head || !doc.body) continue;
 
-      // The panel's own state is a plain read; the layout is asked only of a page that has the basket open.
+      // The panel's state is a plain read; the layout is asked only of a page that has the basket open.
       var state = !active && frames[i].style.display !== 'none' ? basketState(doc) : null;
 
       if (state && state.isBasket && isFrameShown(frames[i])) {
@@ -1057,6 +1382,7 @@
       return;
     }
 
+    look().dress(active);
     etk.addStyle(active, STATION_STYLE_ID, STATION_STYLE);
 
     if (!station.isOpen || station.doc !== active) openSession(active);
@@ -1095,24 +1421,27 @@
   // ===== The phone app =====
 
   var PHONE_CSS = [
-    '.app.' + APP_CLASS + ' .app-icon{background:linear-gradient(180deg,#e7b46a,#8a5a22)}',
-    '.' + SCREEN_CLASS + '{position:absolute;left:0;top:0;right:0;bottom:0;z-index:50;display:flex;flex-direction:column;background:#16130f}',
-    '.slnb-phone-bar{flex:none;display:flex;align-items:center;gap:10px;height:40px;padding:0 10px;background:#2a2016;color:#fbb034;font-size:15px}',
-    '.slnb-phone-back{background:transparent;border:1px solid rgba(251,176,52,.45);border-radius:4px;color:#fbb034;padding:3px 10px;font-size:13px;cursor:pointer}',
+    '.app.' + APP_CLASS + ' .app-icon{background:#a8712c}',
+    '.' + SCREEN_CLASS + '{position:absolute;inset:0;z-index:50;display:flex;flex-direction:column;background:#17130f;color:#ece6da}',
+    '.slnb-phone-bar{flex:none;display:flex;align-items:center;gap:10px;min-height:44px;padding:0 10px;border-bottom:1px solid #ffffff1c;background:#211b16;font-size:15px;font-weight:700}',
+    '.slnb-phone-back{height:28px;padding:0 12px;border:0;border-radius:8px;background:#40372d;color:#ece6da;font-size:13px;cursor:pointer}',
     '.slnb-phone-title{flex:1}',
-    '.slnb-phone-x{background:transparent;border:none;color:#fbb034;font-size:20px;line-height:16px;padding:4px 6px;cursor:pointer}',
-    '.slnb-phone-body{flex:1;overflow-y:auto;padding:8px 12px;color:#ddd;font-size:13px;line-height:1.45}',
-    '.slnb-rows{margin-bottom:10px;border-bottom:1px solid rgba(251,176,52,.25);padding-bottom:6px}',
-    '.slnb-row{display:flex;justify-content:space-between;gap:10px;padding:2px 0}',
-    '.slnb-row-value{color:#fbb034;text-align:right}',
-    '.slnb-row-value.is-warn{color:#FFB74D;font-weight:600}',
-    '.slnb-row-value.is-bad{color:#FF6E6E;font-weight:600}',
-    '.slnb-day{margin:10px 0 4px;color:#fbb034;font-weight:600}',
-    '.slnb-entry{padding:3px 0 3px 8px;border-left:2px solid rgba(251,176,52,.3);margin-bottom:4px}',
-    '.slnb-entry.is-said{border-left-color:rgba(160,200,255,.45);color:#c8d8ee}',
-    '.slnb-entry-head{color:#aaa;font-size:12px}',
-    '.slnb-entry-note{color:#9fd77a;font-size:12px}',
-    '.slnb-empty{color:#aaa;padding:12px 0;text-align:center}'
+    '.slnb-phone-x{width:28px;height:28px;padding:0;border:0;border-radius:8px;background:transparent;color:#a9a196;font-size:20px;line-height:1;cursor:pointer}',
+    '.slnb-phone-back:hover,.slnb-phone-x:hover{background:#51442f;color:#fff}',
+    '.slnb-phone-body{flex:1;overflow-y:auto;padding:10px 12px;font-size:13px;line-height:1.4}',
+    '.slnb-phone-body::-webkit-scrollbar{width:6px}',
+    '.slnb-phone-body::-webkit-scrollbar-thumb{background:#5a4d3e;border-radius:3px}',
+    '.slnb-rows{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}',
+    '.slnb-row{display:flex;justify-content:space-between;gap:10px;padding:6px 10px;border-radius:8px;background:#2c251e;color:#a9a196}',
+    '.slnb-row-value{color:#ece6da;font-weight:600;text-align:right}',
+    '.slnb-row-value.is-warn{color:#ffb02e}',
+    '.slnb-row-value.is-bad{color:#ff8a78}',
+    '.slnb-day{margin:12px 0 6px;font-weight:700}',
+    '.slnb-entry{margin-bottom:4px;padding:6px 10px;border-left:3px solid #ffc933;border-radius:8px;background:#211b16}',
+    '.slnb-entry.is-said{border-left-color:#8fb4dc;color:#cfdcec}',
+    '.slnb-entry-head{color:#a9a196;font-size:12px}',
+    '.slnb-entry-note{color:#74d162;font-size:12px}',
+    '.slnb-empty{padding:16px 0;color:#a9a196;text-align:center}'
   ].join('\n');
 
   function make(doc, tag, className, text) {
@@ -1142,7 +1471,7 @@
     }
   }
 
-  // The markup of the phone's own apps: an icon square with a stroked glyph, and the label under it.
+  // The markup of the other phone apps: an icon square with a stroked glyph, and the label under it.
   function phoneApp(doc) {
     var app = make(doc, 'div', 'app ' + APP_CLASS);
 
@@ -1459,7 +1788,7 @@
   // The HUD page (CoreUI1) gets two lines from the plugin, sent when they change. The alert line goes on the game's
   // Rescue panel: the most urgent warning, "+N more", and every warning in a list that opens on hover. The basket line
   // says what the basket holds while it is home and not empty, with or without an aid event: on the Rescue panel while
-  // there is one, otherwise in a small panel of its own in the top left, under the event list. The panels ignore the
+  // there is one, otherwise in a small panel in the top left, under the event list. The panels ignore the
   // mouse, so the lines take it back and carry data-interactive, which is how the HUD tells the game a pointer over it
   // is on the UI.
   var HUD_ID = 'slnb-hud-alert';
@@ -1467,22 +1796,20 @@
   var HUD_PANEL_ID = 'slnb-hud-basket-panel';
   var HUD_STYLE_ID = 'slnb-hud-style';
   var HUD_STYLE = [
-    '.slnb-hud-line{position:relative;pointer-events:auto;display:flex;align-items:center;gap:6px;min-width:0;font-size:11.5px;font-weight:bold;text-shadow:0.7px 0.7px 1.4px black;white-space:nowrap;cursor:default}',
-    '.slnb-hud-line.is-warn{color:#FFC107}',
-    '.slnb-hud-line.is-bad{color:#ff5a4d}',
-    '.slnb-hud-line.is-basket{color:#f2debc}',
-    '.slnb-hud-line .slnb-hud-dot{width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 6px currentColor;flex-shrink:0}',
-    '.slnb-hud-line.is-bad .slnb-hud-dot{animation:slnb-hud-pulse 1.2s ease-in-out infinite}',
-    '.slnb-hud-line .slnb-hud-text{overflow:hidden;text-overflow:ellipsis}',
-    '.slnb-hud-line .slnb-hud-more{color:#cfd3d5;font-weight:normal;flex-shrink:0}',
-    '.slnb-hud-line .slnb-hud-tip{position:absolute;left:0;top:100%;margin-top:6px;z-index:30;width:300px;padding:6px 10px;border-radius:4px;background:rgba(15,15,15,.96);border:1px solid rgba(255,255,255,.22);color:#cfd3d5;font-size:12px;font-weight:normal;text-shadow:none;white-space:normal;line-height:1.45;opacity:0;transition:opacity .12s ease;pointer-events:none}',
-    '.slnb-hud-line:hover .slnb-hud-tip{opacity:1}',
-    '.slnb-hud-line .slnb-hud-tip b{display:block;color:#ffd970;font-weight:600;margin-bottom:3px}',
-    '.slnb-hud-line .slnb-hud-tip div{padding-left:9px;border-left:2px solid #FFC107;margin-top:4px}',
-    '.slnb-hud-line .slnb-hud-tip div.is-bad{border-left-color:#ff5a4d}',
-    '.slnb-hud-line.is-basket .slnb-hud-tip div{border-left-color:rgba(242,222,188,.5);margin-top:2px}',
-    '#' + HUD_PANEL_ID + '{width:320px;box-sizing:border-box;margin-top:6px;padding:6px 30px 6px 12px;border-radius:2.8px;background:linear-gradient(90deg,rgba(0,0,0,.5) 0%,rgba(0,0,0,.4) 70%,rgba(0,0,0,0) 100%);pointer-events:none}',
-    '@keyframes slnb-hud-pulse{0%,100%{opacity:1}50%{opacity:.35}}'
+    '.slnb-hud-line{position:relative;pointer-events:auto;display:flex;align-items:center;gap:6px;min-width:0;font-size:12px;font-weight:700;text-shadow:0 1px 1px #000;white-space:nowrap;cursor:default}',
+    '.slnb-hud-line.is-warn{color:#ffb02e}',
+    '.slnb-hud-line.is-bad{color:#ff8a78}',
+    '.slnb-hud-line.is-basket{color:#ece6da}',
+    '.slnb-hud-dot{flex:none;width:8px;height:8px;border-radius:4px;background:currentColor}',
+    '.slnb-hud-text{overflow:hidden;text-overflow:ellipsis}',
+    '.slnb-hud-more{flex:none;color:#d8d0c2;font-weight:400}',
+    '.slnb-hud-tip{position:absolute;left:0;top:100%;z-index:30;display:none;box-sizing:border-box;width:300px;margin-top:6px;padding:8px 10px;border:1px solid #ffffff1c;border-radius:8px;background:#211b16;color:#ece6da;font-weight:400;text-shadow:none;white-space:normal;line-height:1.4;pointer-events:none}',
+    '.slnb-hud-line:hover .slnb-hud-tip{display:block}',
+    '.slnb-hud-tip b{display:block;font-size:13px}',
+    '.slnb-hud-tip div{margin-top:4px;padding-left:8px;border-left:3px solid #ffb02e}',
+    '.slnb-hud-tip div.is-bad{border-left-color:#ff6b57}',
+    '.slnb-hud-line.is-basket .slnb-hud-tip div{border-left-color:#5a5650}',
+    '#' + HUD_PANEL_ID + '{box-sizing:border-box;width:320px;margin-top:6px;padding:7px 12px;border-radius:8px;background:#17130fcc;pointer-events:none}'
   ].join('\n');
   var HUD_PAGE = /CoreUI1\.html/;
   var hud = { data: null, alertKey: '', basketKey: '' };
@@ -1578,7 +1905,7 @@
     return panel;
   }
 
-  // The basket's own panel while there is no Rescue panel: in the top-left panel, right after the event list when it
+  // The basket's panel while there is no Rescue panel: in the top-left panel, right after the event list when it
   // shows, so it sits where the Rescue panel would.
   function basketPanelIn(doc, lines, top, events) {
     var panel = lines.panel;

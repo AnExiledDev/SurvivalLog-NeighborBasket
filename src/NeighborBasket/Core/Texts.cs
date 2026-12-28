@@ -234,6 +234,10 @@ public static class Texts
 
     public static readonly Phrase SendButton = new("Send basket", "送出篮子");
 
+    public static readonly Phrase YouHave = new("You have {0}", "你有 {0} 个");
+
+    public static readonly Phrase YouHaveNone = new("You have none", "你没有");
+
     public static readonly Phrase NextDoor = new("Next door", "隔壁");
 
     public static readonly Phrase CannotTake = new("She can't take this.", "她不收这个。");
@@ -250,7 +254,7 @@ public static class Texts
         CardCondition, CardTier, CardDrops, CardStruggleIn, CardStruggling, CardDying, CardSatiety, CardSatietyValue, CardTrouble, CardTroubleOf, CardDue, CardStreakToday, CardStreakSent,
         CardProgressValue, CardFillsFood, CardFillsNothing,
         StationButton, GameScreen, TakeFrom, TakeFromSub, AllStorage, StorageGroup, OnYou, YourBag, SheWants, Everything, Search, WantedTag, NothingHere, NothingWanted, AddHint,
-        BasketTitle, Cells, TakeHint, WeightLabel, KgFree, IfSent, SendButton, NextDoor, CannotTake, AddFailed, TakeFailed,
+        BasketTitle, Cells, TakeHint, WeightLabel, KgFree, IfSent, SendButton, YouHave, YouHaveNone, NextDoor, CannotTake, AddFailed, TakeFailed,
         HudBasket, HudBasketTitle, BasketAwayValue, BasketEmptyValue,
     };
 

@@ -149,6 +149,11 @@ Element.prototype.setAttribute = function (name, value) {
   report({ type: 'attributes', target: this, attributeName: name, addedNodes: [] });
 };
 
+Element.prototype.removeAttribute = function (name) {
+  delete this.attributes[name];
+  report({ type: 'attributes', target: this, attributeName: name, addedNodes: [] });
+};
+
 Element.prototype.removeChild = function (child) {
   this.children = this.children.filter(function (c) { return c !== child; });
   child.parentNode = null;
@@ -257,6 +262,8 @@ Object.defineProperty(Element.prototype, 'innerHTML', {
 ['firstChild', 'firstElementChild'].forEach(function (name) {
   Object.defineProperty(Element.prototype, name, { get: function () { return this.children[0] || null; } });
 });
+
+Object.defineProperty(Element.prototype, 'lastChild', { get: function () { return this.children[this.children.length - 1] || null; } });
 
 ['nextSibling', 'nextElementSibling'].forEach(function (name) {
   Object.defineProperty(Element.prototype, name, {

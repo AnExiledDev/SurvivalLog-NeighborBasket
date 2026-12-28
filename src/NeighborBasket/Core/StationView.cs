@@ -19,8 +19,11 @@ public sealed record StationItem(long Id, long OwnerId, int ConfigId, string Nam
     public Cells Cells => new(X, Y, Width, Height);
 }
 
-/// <summary>A place items come from: the player's bag or one storage at home.</summary>
-public sealed record Place(long Id, string Name);
+/// <summary>
+/// A place items come from: the player's bag or one storage at home. Icon is the furniture table's picture path, empty
+/// for the bag and for storages the table has no picture of.
+/// </summary>
+public sealed record Place(long Id, string Name, string Icon = "");
 
 /// <summary>
 /// What the station shows: the basket's grid, weight and contents, and every stack at hand with the places they sit in.
@@ -39,7 +42,7 @@ public sealed record StationData(int Cols, int Rows, float MaxWeight, float Used
 /// </summary>
 public static class StationView
 {
-    public static string Json(StationData data, BasketWish wish, NeedState? need, Tracker? tracker, string? troubleName, FillResult? plan, int warnHours, bool isChinese)
+    public static string Json(StationData data, BasketWish wish, NeedState? need, Tracker? tracker, string? troubleName, FillResult? plan, int warnHours, bool isChinese, IReadOnlyDictionary<int, string>? names = null)
     {
         var wanted = Wanted(wish);
         var held = data.InBasket.Select(item => item.Category).ToHashSet();
@@ -52,6 +55,7 @@ public static class StationView
         json.Append(",\"picks\":[").Append(string.Join(",", (plan?.Picks ?? new Pick[0]).Select(pick => "{\"id\":" + pick.Item.ItemId + ",\"x\":" + pick.X + ",\"y\":" + pick.Y + ",\"q\":" + pick.Item.Count + "}"))).Append(']');
         json.Append(",\"away\":").Append(wish.IsAway ? "true" : "false");
         json.Append(",\"dying\":").Append(wish.IsDying ? "true" : "false");
+        json.Append(",\"wishes\":[").Append(string.Join(",", Wishes(wish).Select(category => WishJson(category, wish, names, isChinese)))).Append(']');
         json.Append(",\"cols\":").Append(data.Cols);
         json.Append(",\"gridRows\":").Append(data.Rows);
         json.Append(",\"max\":").Append(Number(data.MaxWeight));
@@ -62,7 +66,7 @@ public static class StationView
         for (var i = 0; i < data.InBasket.Count; i++) ItemJson(json, i > 0, data.InBasket[i], wanted, true, null);
 
         json.Append(']');
-        json.Append(",\"places\":[").Append(string.Join(",", data.Places.Select(place => "{\"id\":" + place.Id + ",\"name\":" + JsText.Literal(place.Name) + "}"))).Append(']');
+        json.Append(",\"places\":[").Append(string.Join(",", data.Places.Select(place => "{\"id\":" + place.Id + ",\"name\":" + JsText.Literal(place.Name) + ",\"ic\":" + JsText.Literal(place.Icon) + "}"))).Append(']');
         var gains = new Dictionary<long, (double One, double Stack)?>(data.Sources.Count);
 
         foreach (var item in data.Sources) gains[item.Id] = wish.IsDying || item.IsForbidden ? null : FillPlan.ItemGain(item.ToCandidate(), wish, held, Rates.Game);
@@ -91,22 +95,36 @@ public static class StationView
         items.OrderByDescending(item => gainOf?.Invoke(item.Id)?.One ?? 0).ThenByDescending(item => gainOf?.Invoke(item.Id)?.Stack ?? 0)
             .ThenByDescending(item => wanted.Contains(item.Category) && !item.IsForbidden).ThenByDescending(item => item.Value).ThenBy(item => item.Name, System.StringComparer.Ordinal).ThenBy(item => item.Id);
 
-    /// <summary>The categories she wants now: her trouble's, and her wishes once she has named them; none while she is dying.</summary>
-    public static ISet<int> Wanted(BasketWish wish)
+    /// <summary>
+    /// The categories she wants now, her trouble's first and then her wishes once she has named them. While she is dying
+    /// only food helps, so it is the one thing she wants.
+    /// </summary>
+    public static IReadOnlyList<int> Wishes(BasketWish wish)
     {
-        var wanted = new HashSet<int>();
+        if (!wish.IsActive) return new int[0];
+        if (wish.IsDying) return new[] { FillPlan.FoodCategory };
 
-        if (!wish.IsActive || wish.IsDying) return wanted;
+        var wishes = new List<int>();
 
-        if (wish.CrisisCategory is { } crisis) wanted.Add(crisis);
+        if (wish.CrisisCategory is { } crisis) wishes.Add(crisis);
+        if (!wish.IsPending) wishes.AddRange(wish.Categories);
 
-        if (!wish.IsPending) wanted.UnionWith(wish.Categories);
+        return wishes.Distinct().ToList();
+    }
 
-        return wanted;
+    public static ISet<int> Wanted(BasketWish wish) => new HashSet<int>(Wishes(wish));
+
+    private static string WishJson(int category, BasketWish wish, IReadOnlyDictionary<int, string>? names, bool isChinese)
+    {
+        var name = names != null && names.TryGetValue(category, out var known) ? known
+            : category == FillPlan.FoodCategory ? Texts.Food.Pick(isChinese)
+            : category.ToString(CultureInfo.InvariantCulture);
+
+        return "{\"c\":" + category + ",\"n\":" + JsText.Literal(name) + ",\"trouble\":" + (!wish.IsDying && category == wish.CrisisCategory ? "true" : "false") + "}";
     }
 
     /// <summary>
-    /// One stack. cfg is its item kind, for Info Pack's tooltip. Its value stays out: the page never shows it, and food
+    /// One stack. cfg is its item kind, for Info Pack's tooltip, and c its category, which her wishes go by. Its value stays out: the page never shows it, and food
     /// loses value as it spoils, which would make every answer new and redraw the station each time. g1 and gs are the
     /// progress one item and the whole stack would add on top of the basket as it is, left out while she is dying (only
     /// food counts then) and for what she refuses.
@@ -118,6 +136,7 @@ public static class StationView
         json.Append("{\"id\":").Append(item.Id);
         json.Append(",\"owner\":").Append(item.OwnerId);
         json.Append(",\"cfg\":").Append(item.ConfigId);
+        json.Append(",\"c\":").Append(item.Category);
         json.Append(",\"n\":").Append(JsText.Literal(item.Name));
         json.Append(",\"ic\":").Append(JsText.Literal(item.Icon));
         json.Append(",\"q\":").Append(item.Count);
@@ -154,7 +173,7 @@ public static class StationView
             ("fill", Texts.FillButton), ("fillTitle", Texts.FillTitle), ("putAway", Texts.PutAwayButton),
             ("putAwayTitle", Texts.PutAwayTitle), ("callBack", Texts.CallBackButton), ("callBackTitle", Texts.CallBackTitle), ("away", Texts.Away), ("each", Texts.ProgressEach), ("one", Texts.ProgressOne),
             ("toBag", Texts.TakeAllButton), ("toBagTitle", Texts.TakeAllTitle), ("breakDown", Texts.BreakButton), ("breakDownTitle", Texts.BreakTitle),
-            ("clause", Texts.Clause),
+            ("clause", Texts.Clause), ("youHave", Texts.YouHave), ("youHaveNone", Texts.YouHaveNone), ("trouble", Texts.CardTrouble), ("pending", Texts.Pending),
         };
 
         return "{" + string.Join(",", labels.Select(label => JsText.Literal(label.Key) + ":" + JsText.Literal(label.Text.Pick(isChinese)))) + "}";

@@ -22,6 +22,7 @@ public class StationTypingTests
     {
         _engine.Execute(Resource("NeighborBasket.Tests.PhoneFake.js"));
         _engine.Execute(Resource("ExiledToolkit.api.js"));
+        _engine.Execute(Resource("ExiledToolkit.look.js"));
         _engine.Execute(Resource("NeighborBasket.page.js"));
         _engine.Execute("var frame = openBasket(); tick(); window.__slneighborbasket.station(" + Station + "); tick(); posted = [];");
     }
@@ -77,7 +78,7 @@ public class StationTypingTests
             """);
         _engine.Execute("var box = stationIn(frame).querySelector('[data-q]'); box.value = '" + query + "'; box.listeners.input.forEach(function (callback) { callback({ target: box }); }); tick();");
 
-        Assert.Equal(shown, _engine.Evaluate("stationIn(frame).querySelectorAll('.nbs-nm').map(function (el) { return el.text; }).join(',')").AsString());
+        Assert.Equal(shown, _engine.Evaluate("stationIn(frame).querySelectorAll('[data-add]').map(function (el) { return el.querySelector('b').textContent; }).join(',')").AsString());
     }
 
     private static string Resource(string name)

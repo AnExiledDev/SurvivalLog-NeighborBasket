@@ -23,7 +23,11 @@ public class ToolkitLoadOrderTests
 
     private bool Is(string expression) => _engine.Evaluate(expression).AsBoolean();
 
-    private void LoadPage() => Run(Resource("NeighborBasket.page.js"));
+    private void LoadPage()
+    {
+        Run(Resource("ExiledToolkit.look.js"));
+        Run(Resource("NeighborBasket.page.js"));
+    }
 
     private void LoadToolkit() => Run(Resource("ExiledToolkit.api.js"));
 

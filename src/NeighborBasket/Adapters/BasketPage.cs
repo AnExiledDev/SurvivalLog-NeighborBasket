@@ -19,7 +19,7 @@ internal sealed class BasketPage
 
     public BasketPage(Action<string> log)
     {
-        _page = new WebPage(typeof(BasketPage).Assembly, ScriptResource, Global, PageCommand.Prefix + "noscript", log);
+        _page = new WebPage(typeof(BasketPage).Assembly, ScriptResource, Global, PageCommand.Prefix + "noscript", log) { ToolkitScripts = new[] { WebPage.Text, WebPage.Look } };
     }
 
     public void KeepInstalled(double now) => _page.KeepInstalled(now);

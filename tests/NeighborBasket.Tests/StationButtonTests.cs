@@ -20,6 +20,7 @@ public class StationButtonTests
     {
         _engine.Execute(Resource("NeighborBasket.Tests.PhoneFake.js"));
         _engine.Execute(Resource("ExiledToolkit.api.js"));
+        _engine.Execute(Resource("ExiledToolkit.look.js"));
         _engine.Execute(Resource("NeighborBasket.page.js"));
         _engine.Execute("var frame = openBasket(); var doc = frame.contentDocument; tick(); window.__slneighborbasket.station(" + Answer + ");");
     }

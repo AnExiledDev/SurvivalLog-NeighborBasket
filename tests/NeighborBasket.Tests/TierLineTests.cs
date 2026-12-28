@@ -27,11 +27,12 @@ public class TierLineTests
 
         engine.Execute(Resource("NeighborBasket.Tests.PhoneFake.js"));
         engine.Execute(Resource("ExiledToolkit.api.js"));
+        engine.Execute(Resource("ExiledToolkit.look.js"));
         engine.Execute(Resource("NeighborBasket.page.js"));
         engine.Execute("var frame = openBasket(); tick(); window.__slneighborbasket.station({ labels: { cells: '{0}/{1}', clause: '{0}\\uff0c{1}' }, " +
             "items: [], basket: [], places: [], bag: 1, cols: 5, gridRows: 3, rows: [{ label: 'Condition', value: 'drops in 5 h', tier: 'Tier 3' }] });");
 
-        Assert.Equal("ConditionTier 3\uff0cdrops in 5 h", engine.Evaluate("stationIn(frame).querySelectorAll('.nbs-stat')[0].textContent").AsString());
+        Assert.Equal("ConditionTier 3\uff0cdrops in 5 h", engine.Evaluate("stationIn(frame).querySelectorAll('.ex-fig')[0].textContent").AsString());
     }
 
     private static string Resource(string name)
