@@ -25,7 +25,7 @@ Keeping a neighbour alive means opening the basket, reading what she wants, then
 [/list]
 Fill never sends the basket, so check what went in, then press Send basket.
 
-Works in English, Chinese, Korean, Japanese, Russian and French. Korean, Japanese, Russian and French are machine translations. The game has no French pack, so to get French, pick it in the Toolkit's Language setting.
+Works in English, Chinese, Korean, Japanese, Russian, French and Spanish. Korean, Japanese, Russian, French and Spanish are machine translations. The game has no French pack, so to get French, pick it in the Toolkit's Language setting.
 
 The mod adds no data of its own to your save. The phone app's log is kept in a separate file per save in the config folder. Every move is a real one, the same as moving items into the basket by hand. You can remove the mod at any time.
 
@@ -98,7 +98,7 @@ Open source under MIT: [url=https://github.com/AnExiledDev/SurvivalLog-NeighborB
 [/list]
 「装篮」不会替你送出篮子，确认放入的物品后，再按「送出篮子」。
 
-支持英文、中文、韩文、日文、俄文和法文。韩文、日文、俄文和法文是机器翻译。游戏没有法语翻译包，想用法语请在 Toolkit 的「Language」设置中选择。
+支持英文、中文、韩文、日文、俄文、法文和西班牙文。韩文、日文、俄文、法文和西班牙文是机器翻译。游戏没有法语翻译包，想用法语请在 Toolkit 的「Language」设置中选择。
 
 本模组不会往存档里写入自己的数据。手机应用的记录按存档另存在配置文件夹中。物品的移动是真实的，和你亲手放进篮子一样。你可以随时移除本模组。
 

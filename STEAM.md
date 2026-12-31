@@ -5,8 +5,8 @@ Required items: Exiled's Toolkit (3857695440) and Mod Manager (3857707463).
 Description (Steam BBCode):
 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3857711972][img]https://sldb.core-directive.com/media/steam/needs-bepinex.png?v=2[/img][/url]
 [img]https://sldb.core-directive.com/media/steam/save/1-save-safe.png?v=2[/img]
-[img]https://sldb.core-directive.com/media/steam/languages-6.png?v=1[/img]
-[url=https://sldb.core-directive.com/mods/neighbor-basket/]This mod's page and the install guide in your language / 中文模组页面和安装教程 / 한국어 설치 가이드 / 日本語の導入ガイド / Как установить (на русском) / Guide d'installation en français[/url]
+[img]https://sldb.core-directive.com/media/steam/languages-7.png?v=1[/img]
+[url=https://sldb.core-directive.com/mods/neighbor-basket/]This mod's page and the install guide in your language / 中文模组页面和安装教程 / 한국어 설치 가이드 / 日本語の導入ガイド / Как установить (на русском) / Guide d'installation en français / Guía de instalación en español[/url]
 
 [h2]Before you subscribe[/h2]
 [list]
@@ -27,7 +27,7 @@ Keeping a neighbour alive means opening the basket, reading what she wants, then
 [*][b]Warnings:[/b] A message before her condition drops, before her trouble's deadline and before the send streak breaks.[/*]
 [*][b]Neighbor app:[/b] A phone app with how she is doing, and a log by day of what you sent and what came back.[/*]
 [*][b]Break down, To bag and To storage:[/b] Take her gifts apart, or empty the basket into your bag or storage.[/*]
-[*][b]Six languages:[/b] English, Chinese, Korean, Japanese, Russian and French. Korean, Japanese, Russian and French are machine translations. The game has no French pack, so to get French, pick it in Exiled's Toolkit's Language setting.[/*]
+[*][b]Seven languages:[/b] English, Chinese, Korean, Japanese, Russian, French and Spanish. Korean, Japanese, Russian, French and Spanish are machine translations. The game has no French pack, so to get French, pick it in Exiled's Toolkit's Language setting.[/*]
 [/list]
 
 Fill never sends the basket, so check what went in, then press Send basket. Every move is real, the same as moving items by hand.
@@ -62,7 +62,7 @@ For bugs, send BepInEx\LogOutput.log and BepInEx\neighbor-basket.log.
 [*][b]提醒：[/b]在她的状态下降、困境到期和连续赠送中断之前弹出提醒。[/*]
 [*][b]「邻居」手机应用：[/b]显示她的状况，并按天记录送出和送回的物品。[/*]
 [*][b]拆解、放进背包和放进储物：[/b]拆开她的回礼，或把篮子里的东西放进背包或储物。[/*]
-[*][b]六种语言：[/b]英文、中文、韩文、日文、俄文和法文。韩文、日文、俄文和法文是机器翻译。游戏没有法语翻译包，想用法语请在 Exiled's Toolkit 的「Language」设置中选择。[/*]
+[*][b]七种语言：[/b]英文、中文、韩文、日文、俄文、法文和西班牙文。韩文、日文、俄文、法文和西班牙文是机器翻译。游戏没有法语翻译包，想用法语请在 Exiled's Toolkit 的「Language」设置中选择。[/*]
 [/list]
 
 「装篮」不会替你送出篮子，确认放入的物品后，再按「送出篮子」。物品的移动是真实的，和你亲手放进篮子一样。

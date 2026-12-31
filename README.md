@@ -39,7 +39,7 @@ Neighbor Basket adds no data of its own to your save. The phone app's log is kep
 
 Fill never sends the basket. Check what went in, then press Send basket.
 
-The buttons, their tooltips and the messages follow the game's language: English, Chinese, Korean, Japanese, Russian or French. Korean, Japanese, Russian and French are machine translations. The game has no French pack, so to get French, pick it in the Toolkit's `Language` setting.
+The buttons, their tooltips and the messages follow the game's language: English, Chinese, Korean, Japanese, Russian, French or Spanish. Korean, Japanese, Russian, French and Spanish are machine translations. The game has no French pack, so to get French, pick it in the Toolkit's `Language` setting.
 
 ## Known issues and limits
 
@@ -79,7 +79,7 @@ Settings live in `BepInEx\config\com.dev.survivallog.neighborbasket.cfg`, create
 
 ## Troubleshooting
 
-Check `BepInEx\LogOutput.log` for `===== Neighbor Basket 0.9.0 started`. The same line, plus every press and what it moved or why it moved nothing, is in `BepInEx\neighbor-basket.log`, which survives restarts.
+Check `BepInEx\LogOutput.log` for `===== Neighbor Basket 0.9.1 started`. The same line, plus every press and what it moved or why it moved nothing, is in `BepInEx\neighbor-basket.log`, which survives restarts.
 
 If the station doesn't show, open the neighbour's gift basket at home. If you pressed Game screen, press Basket station at the top right. If the Fill button doesn't show, check that `FillButton` is `true`. If Fill says nothing is in home storage for a kind, then the storage at home has nothing of that kind that can go in the basket.
 

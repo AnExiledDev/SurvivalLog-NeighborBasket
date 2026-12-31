@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.1
+
+- Now in Spanish too. This is a machine translation. For Spanish you need Exiled's Toolkit 0.53.1 or later.
+
 ## 0.9.0
 
 - The basket station has a new look that matches Cooking Hub, Crafting Hub and Storage Hub. Her condition and deadlines are along the top, your storages are on the left, the items are in the middle, and the basket is on the right.
