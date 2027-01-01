@@ -53,6 +53,8 @@ internal sealed class BasketGame
     private readonly List<Stamp> _basketStamps = new();
     private readonly List<(long Id, int ConfigId)> _found = new();
     private BasketStock? _lastStock;
+    // The basket HomeBasketId found last, checked again on every read; 0 when none was found.
+    private long _homeBasketId;
 
     // The memory reader, learned at the first read; off for good after anything unexpected.
     private bool _hasLearned;
@@ -292,16 +294,29 @@ internal sealed class BasketGame
 
         if (agents == null || basketConfigId <= 0) return 0;
 
+        // This runs every second. Finding the basket walks every agent in the world, so the one found last time is
+        // checked on its own first, the same way the walk would check it.
+        if (_homeBasketId != 0 && IsHomeBasket(agents, _homeBasketId, basketConfigId)) return _homeBasketId;
+
+        _homeBasketId = 0;
         _found.Clear();
         FindFurniture(agents, _found, false);
 
         foreach (var (id, configId) in _found)
         {
-            if (configId == basketConfigId) return id;
+            if (configId == basketConfigId) return _homeBasketId = id;
         }
 
         return 0;
     }
+
+    /// <summary>
+    /// Whether id is still a shown basket in the home: what the game's GetFurnituresWithBag(home, true, true) checks for
+    /// one furniture. GetAgent is a dictionary lookup; the game removes a furniture from it when it goes.
+    /// </summary>
+    private static bool IsHomeBasket(AgentManager agents, long id, int basketConfigId) =>
+        agents.GetAgent(id)?.TryCast<Furniture>() is { } furniture && furniture.AgentConfigId == basketConfigId && furniture._IsShow_k__BackingField &&
+        agents.IsHomeMap(furniture._MapConfigId_k__BackingField);
 
     /// <summary>
     /// What the basket holds, as "name x count" in the game's language, in a stable order. Read every second for the

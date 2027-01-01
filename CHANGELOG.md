@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.2
+
+- Less work in the background. The mod no longer looks through everything in the world every second to find your basket.
+
 ## 0.9.1
 
 - Now in Spanish too. This is a machine translation. For Spanish you need Exiled's Toolkit 0.53.1 or later.
